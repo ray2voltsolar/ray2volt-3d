@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nandi Enclave in 3D | Interactive site model</title>
+<meta name="description" content="Explore Nandi Enclave, near Nandi Circle, Srikalahasti, in 3D: orbit the full layout, tap any plot for its size and facing, and look around in 360°.">
+<meta name="theme-color" content="#162d24">
+<meta property="og:title" content="Nandi Enclave in 3D"><meta property="og:description" content="Orbit the 3D model, tap any plot and look around in 360°. Nandi Enclave, near Nandi Circle, Srikalahasti."><meta property="og:type" content="website"><meta property="og:url" content="https://3d.ray2voltsolar.com/nandi-enclave/3d/"><meta property="og:image" content="https://3d.ray2voltsolar.com/nandi-enclave/media/poster.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://3d.ray2voltsolar.com/nandi-enclave/3d/">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/dmsans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/main.css?v=a34b770b">
+<style>
+html,body{height:100%}
+body.x3d{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh;overflow:hidden;background:#162d24;overscroll-behavior:none}
+.xbar{display:flex;align-items:center;gap:.7rem;min-height:54px;padding:.45rem max(.8rem,env(safe-area-inset-right)) .45rem max(.8rem,env(safe-area-inset-left));background:#162d24;color:#fffdf2}
+.xbar .wordmark{gap:8px;color:#fffdf2}.xbar .wordmark svg{width:26px;height:28px;color:#e0bc81}.xbar .wordmark span{font-size:1.5rem}
+.xloc{font-size:.68rem;font-weight:650;letter-spacing:.13em;text-transform:uppercase;color:#d9cdae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;padding-left:.7rem;border-left:1px solid #ffffff2e}
+.xgap{flex:1;min-width:0}
+@media(max-width:940px){.xloc{display:none}}
+.xbar .seg{flex:none;flex-wrap:nowrap;border-color:#ffffff3d;background:#ffffff12}
+.xbar .seg button{display:inline-flex;align-items:center;gap:.4rem;color:#e9ecdc;padding:.52rem .8rem;font-size:.84rem;white-space:nowrap;min-height:38px}
+.xbar .seg button+button{border-left-color:#ffffff2e}
+.xbar .seg button[aria-pressed=true]{background:#f3e7c8;color:#18382a}
+.xbar .seg .ic{width:15px;height:15px}
+.xact{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:38px;min-width:38px;padding:0 .7rem;border:1px solid #ffffff3d;border-radius:6px;font-size:.84rem;font-weight:560;color:#eef0e0}
+.xact:hover{background:#ffffff1c}.xact .ic{width:16px;height:16px}
+.xmain{position:relative;min-height:0;background:#d9dfcd}
+.xmain .stage{position:absolute;inset:0;min-height:0;aspect-ratio:auto;border:0;border-radius:0}
+.xmain .stage-center{padding:1rem;text-align:center}
+.xload{pointer-events:auto;display:flex;flex-direction:column;align-items:center;background:#fafbefee;border:1px solid #fff9;border-radius:10px;padding:1rem 1.3rem;box-shadow:0 6px 26px #13291b33;min-width:min(280px,80vw)}
+.xload b{font-weight:600;font-size:.98rem;display:flex;align-items:center;gap:.5rem}.xload b .ic{animation:spin 2s linear infinite}
+.xload .load-progress{width:100%;background:#d6dccb}.xload p{font-size:.8rem;color:var(--dim);margin-top:.5rem;line-height:1.4}
+.xload.err b .ic{animation:none}.xload a{display:inline-block;margin-top:.6rem;font-weight:600;text-decoration:underline}
+.xrail{display:flex;gap:.5rem;overflow-x:auto;padding:.55rem max(.7rem,env(safe-area-inset-right)) calc(.55rem + env(safe-area-inset-bottom)) max(.7rem,env(safe-area-inset-left));background:#f8f8f2;border-top:1px solid #d5d9ca;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.xrail::-webkit-scrollbar{display:none}
+.xchip{flex:none;display:flex;align-items:center;gap:.6rem;border:1px solid #d5d9ca;border-radius:8px;padding:.3rem .8rem .3rem .3rem;background:#fdfdf8;text-align:left;min-height:50px}
+.xchip img{width:58px;height:40px;object-fit:cover;border-radius:5px;background:#dfe4d4}
+.xchip b{display:block;font-size:.86rem;font-weight:600;line-height:1.15;white-space:nowrap}.xchip small{display:block;font-size:.72rem;color:var(--dim);white-space:nowrap;margin-top:.12rem}
+.xchip:hover{background:#eef1e6}.xchip[aria-pressed=true]{border-color:#18382a;background:#e7ecdd;box-shadow:inset 0 0 0 1px #18382a}
+.x3d .plot-card{bottom:0}
+@media(min-width:860px){.x3d .plot-card{left:1rem;bottom:calc(72px + 1.6rem);transform:none;width:360px;border-bottom:1px solid #d8ddcd;border-radius:12px;max-height:min(70dvh,560px)}}
+@media(max-width:720px){.xloc,.xact span,.seg .lng{display:none}.xact{padding:0}.xbar{gap:.5rem}.xbar .wordmark span{font-size:1.32rem}.xbar .seg button{padding:.5rem .65rem}}
+@media(max-width:380px){.xbar .wordmark span{font-size:1.15rem}.xbar .wordmark svg{width:22px;height:24px}}
+@media(max-height:480px){.xchip{min-height:40px}.xchip img{width:44px;height:30px}.xchip small{display:none}.xbar{min-height:46px}}
+</style>
+<script src="explore.js?v=a34b770b" type="module"></script>
+</head>
+<body class="x3d">
+<svg class="svg-bank" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="brand" viewBox="0 0 40 42"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3.5 36.5V12.8L20 4l16.5 8.8v23.7M8.6 36.5V16L20 9.9 31.4 16v20.5M14 36.5V19l6-3.3 6 3.3v17.5M2 37h36"/></g></symbol>
+<symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3.5 7.2l8.5 4.9 8.5-4.9M12 12v9"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="share-graphic" viewBox="0 0 24 24"><circle cx="18.5" cy="5" r="2.6"/><circle cx="5.5" cy="12" r="2.6"/><circle cx="18.5" cy="19" r="2.6"/><path d="m7.9 10.7 8.2-4.5m-8.2 7.1 8.2 4.5"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol><symbol id="next" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol><symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M4 5v5h5M5 9a8 8 0 1 1-.4 6"/></symbol>
+<symbol id="orbit" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-34 12 12)"/><circle cx="12" cy="12" r="2.5"/></symbol>
+<symbol id="focus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></symbol>
+<symbol id="plan-ic" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM11 4v16m0-9h10M3 14h8"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/></symbol>
+<symbol id="pano" viewBox="0 0 24 24"><path d="M3 6c6 2 12 2 18 0v12c-6-2-12-2-18 0z"/><path d="M9 12h6"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></symbol>
+</svg>
+<header class="xbar">
+<a class="wordmark" href="../" aria-label="Nandi Enclave website"><svg aria-hidden="true"><use href="#brand"/></svg><span>Nandi Enclave</span></a>
+<span class="xloc">Near Nandi Circle, Srikalahasti</span><span class="xgap"></span>
+<div class="seg" id="mode" role="group" aria-label="Choose what to explore"><button type="button" data-m="3d" aria-pressed="true"><svg class="ic"><use href="#cube"/></svg>3D<span class="lng">&nbsp;model</span></button><button type="button" data-m="360" aria-pressed="false"><svg class="ic"><use href="#pano"/></svg>360°<span class="lng">&nbsp;views</span></button></div>
+<button class="xact" id="share" type="button" aria-label="Share this page" title="Share"><svg class="ic"><use href="#share-graphic"/></svg><span>Share</span></button>
+<a class="xact" href="../" aria-label="Open the full Nandi Enclave website" title="Full website"><svg class="ic"><use href="#plan-ic"/></svg><span>Full website</span></a>
+</header>
+<main class="xmain">
+<div class="stage" id="stage3d" role="region" aria-label="Interactive 3D site model">
+<div class="v3d-layer" id="canvas-host"></div><div class="v3d-labels"></div>
+<div class="model-poster" id="model-poster"><img src="../media/view_overview.jpg" width="1280" height="720" alt="Aerial view of the full Nandi Enclave layout"><span class="poster-scrim"></span></div>
+<span class="stage-name"><svg class="ic"><use href="#cube"/></svg><span id="stage-name">Site overview</span></span>
+<div class="stage-legend legend" id="stage-legend" hidden><span><i class="lg-com"></i>Commercial</span><span><i class="lg-apt"></i>Apartment</span></div>
+<div class="stage-tools" id="stage-tools" hidden><button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in"><svg class="ic"><use href="#plus"/></svg></button><button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out"><svg class="ic"><use href="#minus"/></svg></button><button id="reset-view" type="button" aria-label="Reset current view" title="Reset current view"><svg class="ic"><use href="#reset"/></svg></button><button id="labels-btn" type="button" aria-pressed="true" aria-label="Hide plot numbers" title="Plot numbers"><svg class="ic"><use href="#tag"/></svg></button><button id="overlay-btn" type="button" aria-pressed="true" aria-label="Hide commercial and apartment colours" title="Plot colours"><svg class="ic"><use href="#layers"/></svg></button></div>
+<div id="loader-box" class="stage-center"><div class="xload" id="xload"><b><svg class="ic"><use href="#orbit"/></svg><span id="load-label">Loading 3D model</span></b><div class="load-progress" id="load-progress"><i></i></div><p id="load-status" role="status"></p></div></div>
+<div class="stage-bottom"><span class="hint" id="stage-hint"><svg class="ic"><use href="#orbit"/></svg><span>Interactive site model</span></span><button class="fs-btn" type="button" aria-label="Full screen" title="Full screen" hidden><svg class="ic"><use href="#expand"/></svg></button></div>
+</div>
+<div class="stage" id="stage360" role="region" aria-label="360 degree view" hidden>
+<div class="pano-layer"></div><div class="pano-hotspots"></div>
+<div class="model-poster" id="pano-poster-box"><img src="../media/view_arch.jpg" width="1280" height="720" alt="" loading="lazy"><span class="poster-scrim"></span></div>
+<span class="stage-name"><svg class="ic"><use href="#pano"/></svg><span id="pano-name">360° view</span></span>
+<div class="stage-tools" id="pano-tools" hidden><button id="pano-in" type="button" aria-label="Zoom in" title="Zoom in"><svg class="ic"><use href="#plus"/></svg></button><button id="pano-out" type="button" aria-label="Zoom out" title="Zoom out"><svg class="ic"><use href="#minus"/></svg></button></div>
+<div id="pano-veil" class="stage-center"><div class="xload"><b><svg class="ic"><use href="#orbit"/></svg><span>Loading 360° view</span></b><div class="load-progress" id="pano-prog"><i></i></div><p id="pano-msg" role="status"></p></div></div>
+<div class="stage-bottom"><span class="hint"><svg class="ic"><use href="#orbit"/></svg><span id="pano-hint">Drag to look around</span></span><button class="fs-btn" type="button" aria-label="Full screen" title="Full screen" hidden><svg class="ic"><use href="#expand"/></svg></button></div>
+</div>
+</main>
+<nav class="xrail" id="rail" aria-label="Viewpoints"></nav>
+<aside class="plot-card" id="card" hidden aria-labelledby="card-h" role="dialog">
+<div class="pc-head"><div><span class="pc-use" id="card-use"><i></i><span>Residential plot</span></span><h3 id="card-h">Plot</h3><p class="pc-blk" id="card-blk"></p></div><button class="icon-btn" id="card-x" type="button" aria-label="Close plot details"><svg class="ic"><use href="#close"/></svg></button></div>
+<div class="pc-area"><div><b id="card-sqft"></b><small>sq ft</small></div><div><b id="card-sqyd"></b><small>sq yd</small></div><div><b id="card-ank"></b><small>ankanams</small></div></div>
+<dl class="pc-rows"><div><dt>Dimensions</dt><dd id="card-dims"></dd></div><div><dt>Facing</dt><dd id="card-face"></dd></div></dl>
+<div class="pc-tags" id="card-tags"></div><p class="pc-dup" id="card-dup" hidden></p>
+<p class="pc-note">Dimensions approximate — from the layout plan.</p>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
