@@ -167,3 +167,14 @@ img{height:auto}
 .nbhd-map{aspect-ratio:1.5}.nbhd-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
 @media(max-width:920px){.nbhd-map{aspect-ratio:1.5}.nbhd-grid{grid-template-columns:1fr}}
 @media(max-width:700px){.nbhd-map{aspect-ratio:1.5}}
+
+/* icon buttons on the stage: centre the glyph (inline-flex above dropped the grid centring) */
+.stage-bottom button{justify-content:center;padding:0;flex:none}.stage-bottom button .ic{flex:none;margin:0}
+#pano-msg:not(:empty){background:#fafbefef;color:var(--ink);padding:.3rem .65rem;border-radius:5px;font-size:.78rem;line-height:1.3;margin:.55rem 0 0}
+#pano-msg:empty{display:none}
+@media(max-width:560px){.nbhd-map{aspect-ratio:1}}
+.nb-key{list-style:none;margin:.8rem 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.55rem .9rem}
+.nb-key li{display:flex;gap:.5rem;align-items:flex-start;font-size:.82rem;line-height:1.25;font-weight:600;color:var(--ink)}
+.nb-key i{flex:none;width:1.35rem;height:1.35rem;border-radius:50%;color:#fff;font-style:normal;font-size:.72rem;font-weight:700;display:grid;place-items:center}
+.nb-key small{display:block;font-weight:450;color:var(--dim);font-size:.76rem}
+@media(max-width:560px){.plot-table th:nth-child(4),.plot-table td:nth-child(4){display:none}.plot-table th button{padding:.6rem .35rem}.plot-table td{padding:.5rem .35rem}.plot-table td:last-child small{white-space:normal;max-width:6.2rem;line-height:1.2}}

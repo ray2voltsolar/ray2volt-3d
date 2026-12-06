@@ -138,8 +138,8 @@
    }
   ],
   "placeholder": false,
-  "bytes": 1299802,
-  "bytes_small": 277409
+  "bytes": 1666050,
+  "bytes_small": 335824
  },
  {
   "id": "apartment",
@@ -169,8 +169,8 @@
    }
   ],
   "placeholder": false,
-  "bytes": 1341020,
-  "bytes_small": 284484
+  "bytes": 1562749,
+  "bytes_small": 330000
  },
  {
   "id": "drone",

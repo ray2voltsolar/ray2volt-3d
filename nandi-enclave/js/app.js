@@ -407,7 +407,7 @@ async function loadViewer() {
   btn.disabled = true; btn.classList.add('loading'); $('#load-label').textContent = 'Loading 3D model'; prog.hidden = false; msg.textContent = '';
   state.viewerLoading = (async () => {
     try {
-      const [mod, trees, lm] = await Promise.all([import('./viewer3d.js'), getJSON('data/trees.json'), getJSON('data/landmarks.json').catch(() => null)]);
+      const [mod, trees, lm] = await Promise.all([import('./viewer3d.js?v=4ef67589'), getJSON('data/trees.json'), getJSON('data/landmarks.json').catch(() => null)]);
       const v = await mod.createViewer(stage3d, {
         plots: state.plots, trees, model, landmarks: lm ? lm.landmarks : [],
         onProgress: (n, t) => { prog.firstElementChild.style.width = Math.min(100, (n / t) * 100).toFixed(1) + '%'; msg.textContent = `${mb(n)} of ${mb(t)}`; },
@@ -448,7 +448,7 @@ async function startPano(id) {
   if (!state.pano) {
     $('#pano-start').hidden = true; prog.hidden = false; msg.textContent = 'Loading viewer…';
     try {
-      const mod = await import('./pano.js');
+      const mod = await import('./pano.js?v=4ef67589');
       state.pano = mod.createPano(stage360, {
         panos,
         onProgress: (n, t) => { prog.firstElementChild.style.width = (t ? Math.min(100, (n / t) * 100) : 50).toFixed(1) + '%'; msg.textContent = t ? `${mb(n)} of ${mb(t)}` : mb(n); },
@@ -473,7 +473,7 @@ $('#pano-out').addEventListener('click', () => state.pano && state.pano.zoom(10)
 $('#pano-fs').addEventListener('click', () => { const on = expanded !== stage360; if (on && !state.pano && panos[0]) startPano(panos[0].id); setExpanded(on ? stage360 : null); });
 function buildThumbs() {
   const box = $('#pano-thumbs'); box.textContent = '';
-  const short = { arch_out: 'From the highway', main_road: 'Inside the arch', junction: 'Central junction', park: 'Walking track', apartment: 'Forecourt', drone: '60 m up' };
+  const short = { arch_out: 'From the highway', main_road: 'Inside the arch', junction: 'Where the roads cross', park: 'Walking track', apartment: 'Plot 76, G+5', drone: '60 m up' };
   panos.forEach((p, i) => {
     const b = el('button', 'view-option' + (i === 0 ? ' selected' : '')); b.type = 'button'; b.dataset.id = p.id; b.setAttribute('aria-pressed', String(i === 0));
     const img = el('img'); img.loading = 'lazy'; img.alt = ''; img.src = p.thumb || p.file_small || p.file; img.width = 200; img.height = 132;
@@ -510,13 +510,14 @@ function buildNeighbourhood(L) {
   }
   // diagram: distance on a compressed (log) scale, true bearing, north up
   const map = $('#nb-map'); map.textContent = '';
-  const S = 200, SX = 300, R = 178, DMAX = 2600;
+  const narrow = (map.clientWidth || window.innerWidth) < 560;      // phones: square map, larger type
+  const S = narrow ? 212 : 200, SX = narrow ? 212 : 300, R = narrow ? 190 : 178, DMAX = 2600, FS = narrow ? 13.5 : 10;
   const rad = (d) => R * Math.log(1 + d / 70) / Math.log(1 + DMAX / 70);
   const svg = svgEl('svg', { viewBox: `${-SX} ${-S} ${2 * SX} ${2 * S}`, 'aria-hidden': 'true' }, map);
   for (const [d, t] of [[250, '250 m'], [500, '500 m'], [1000, '1 km'], [2000, '2 km']]) {
     const r = rad(d);
     svgEl('circle', { cx: 0, cy: 0, r, fill: 'none', stroke: '#c9d0bf', 'stroke-width': 1, 'stroke-dasharray': d >= 1000 ? '3 4' : '' }, svg);
-    svgEl('text', { x: (-r * 0.74).toFixed(1), y: (-r * 0.68).toFixed(1), 'font-size': 9.5, fill: '#8a9687', 'font-weight': 600, 'text-anchor': 'middle', 'paint-order': 'stroke', stroke: '#eef0e6', 'stroke-width': 3 }, svg).textContent = t;
+    svgEl('text', { x: (-r * 0.74).toFixed(1), y: (-r * 0.68).toFixed(1), 'font-size': FS * 0.95, fill: '#8a9687', 'font-weight': 600, 'text-anchor': 'middle', 'paint-order': 'stroke', stroke: '#eef0e6', 'stroke-width': 3 }, svg).textContent = t;
   }
   svgEl('circle', { cx: 0, cy: 0, r: 17, fill: '#18382a' }, svg);
   const brand = svgEl('g', { transform: 'translate(-9.5,-10.5) scale(.48)', fill: 'none', stroke: '#f3e7c8', 'stroke-width': 2.4, 'stroke-linejoin': 'round' }, svg);
@@ -530,8 +531,44 @@ function buildNeighbourhood(L) {
     const d = Math.min(l.dist_m, DMAX), a = Math.atan2(l.e, l.n);
     const r = rad(d), x = Math.sin(a) * r, y = -Math.cos(a) * r;
     const col = GROUP_COL[l.group] || '#777', lb = labelOf(l);
-    svgEl('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: lb ? 5.2 : 3.4, fill: col, stroke: '#f8f8f2', 'stroke-width': 1.4 }, svg);
-    if (lb) placed.push({ l, x, y, lb });
+    if (!(lb && narrow)) svgEl('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: lb ? 5.2 : 3.4, fill: col, stroke: '#f8f8f2', 'stroke-width': 1.4 }, svg);
+    if (lb) placed.push({ l, x, y, lb, col });
+  }
+  const oldKey = $('#nb-key'); if (oldKey) oldKey.remove();
+  if (narrow) {
+    // phones: no room for callouts beside the rings, so the named places get numbered markers and a key below
+    placed.sort((p, q) => p.l.dist_m - q.l.dist_m);
+    const pts = placed.map((q) => ({ q, x: q.x, y: q.y }));
+    const GAP = 25, CORE = 31;
+    for (let it = 0; it < 80; it++) {
+      for (let i = 0; i < pts.length; i++) {
+        const A = pts[i]; const dc = Math.hypot(A.x, A.y) || 1;
+        if (dc < CORE) { A.x *= CORE / dc; A.y *= CORE / dc; }
+        for (let j = i + 1; j < pts.length; j++) {
+          const B = pts[j]; let dx = B.x - A.x, dy = B.y - A.y; let d = Math.hypot(dx, dy);
+          if (d >= GAP) continue;
+          if (d < 0.01) { dx = 1; dy = 0; d = 1; }
+          const k = (GAP - d) / 2 / d; A.x -= dx * k; A.y -= dy * k; B.x += dx * k; B.y += dy * k;
+        }
+        A.x = Math.max(-SX + 14, Math.min(SX - 14, A.x)); A.y = Math.max(-S + 14, Math.min(S - 30, A.y));
+      }
+    }
+    const key = el('ol', 'nb-key'); key.id = 'nb-key';
+    pts.forEach((P, i) => {
+      if (Math.hypot(P.x - P.q.x, P.y - P.q.y) > 5) {
+        svgEl('path', { d: `M${P.q.x.toFixed(1)} ${P.q.y.toFixed(1)}L${P.x.toFixed(1)} ${P.y.toFixed(1)}`, stroke: '#8f9c88', 'stroke-width': 1, fill: 'none' }, svg);
+        svgEl('circle', { cx: P.q.x.toFixed(1), cy: P.q.y.toFixed(1), r: 2.6, fill: P.q.col }, svg);
+      }
+    });
+    pts.forEach((P, i) => {
+      svgEl('circle', { cx: P.x.toFixed(1), cy: P.y.toFixed(1), r: 11, fill: P.q.col, stroke: '#f8f8f2', 'stroke-width': 1.6 }, svg);
+      svgEl('text', { x: P.x.toFixed(1), y: (P.y + 4.4).toFixed(1), 'font-size': 12.5, 'font-weight': 700, fill: '#fff', 'text-anchor': 'middle' }, svg).textContent = String(i + 1);
+      const li = el('li'); const n = el('i', '', String(i + 1)); n.style.background = P.q.col;
+      const t = el('span'); t.append(document.createTextNode(P.q.lb), el('small', '', P.q.l.dist));
+      li.append(n, t); key.appendChild(li);
+    });
+    map.after(key);
+    placed.length = 0;
   }
   // callouts: west-side labels in a left column, east-side in a right column, joined to their dots by thin leaders
   for (const side of [-1, 1]) {
@@ -539,19 +576,19 @@ function buildNeighbourhood(L) {
     let lastY = -Infinity;
     for (const q of items) {
       const txt = q.l.dist_m < 1000 ? `${q.lb} · ${q.l.dist}` : `${q.lb} · ${q.l.dist}`;
-      const ty = Math.max(q.y + 3.5, lastY + 13); lastY = ty;
+      const ty = Math.max(q.y + 3.5, lastY + FS * 1.3); lastY = ty;
       const tx = side < 0 ? -SX + 10 : SX - 10;
-      const w = txt.length * 5.3;
+      const w = txt.length * FS * 0.53;
       const lx = side < 0 ? tx + w + 4 : tx - w - 4;
       if ((side < 0 && lx < q.x - 6) || (side > 0 && lx > q.x + 6)) svgEl('path', { d: `M${q.x.toFixed(1)} ${q.y.toFixed(1)}L${lx.toFixed(1)} ${(ty - 3.5).toFixed(1)}`, stroke: '#9aa792', 'stroke-width': 0.8, fill: 'none' }, svg);
-      const t = svgEl('text', { x: tx, y: ty.toFixed(1), 'font-size': 10, 'font-weight': 600, fill: '#22362b', 'text-anchor': side < 0 ? 'start' : 'end', 'paint-order': 'stroke', stroke: '#eef0e6', 'stroke-width': 3.2, 'stroke-linejoin': 'round' }, svg);
+      const t = svgEl('text', { x: tx, y: ty.toFixed(1), 'font-size': FS, 'font-weight': 600, fill: '#22362b', 'text-anchor': side < 0 ? 'start' : 'end', 'paint-order': 'stroke', stroke: '#eef0e6', 'stroke-width': 3.2, 'stroke-linejoin': 'round' }, svg);
       t.textContent = txt;
     }
   }
   const n = svgEl('g', { transform: `translate(${SX - 22},${-S + 26})` }, svg);
   svgEl('path', { d: 'M0 -12 7 7 0 3 -7 7z', fill: '#18382a' }, n);
-  svgEl('text', { x: 0, y: 20, 'font-size': 10, 'font-weight': 700, fill: '#18382a', 'text-anchor': 'middle' }, n).textContent = 'N';
-  svgEl('text', { x: -SX + 10, y: S - 12, 'font-size': 9, fill: '#7d8a7a' }, svg).textContent = 'Compressed distance scale · north up';
+  svgEl('text', { x: 0, y: 20, 'font-size': FS, 'font-weight': 700, fill: '#18382a', 'text-anchor': 'middle' }, n).textContent = 'N';
+  svgEl('text', { x: -SX + 10, y: S - 12, 'font-size': FS * 0.9, fill: '#7d8a7a' }, svg).textContent = 'Compressed distance scale · north up';
 }
 
 // ------------------------------------------------------------------ features strip

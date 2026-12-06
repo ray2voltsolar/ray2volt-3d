@@ -1,4 +1,4 @@
-import{A as Y,C as j,I as ee,La as ie,U as te,e as K,h as Q,la as ae,ma as ne,n as C,v as B,x as h,za as oe}from"./chunk-LLYARPKX.js";var de="varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position = p.xyww; }",pe=`varying vec3 vDir; uniform sampler2D map; uniform float fade;
+import{A as Y,C as j,I as ee,La as ie,U as te,e as K,h as Q,la as ae,ma as ne,n as C,v as B,x as h,za as oe}from"./chunk-KADI6VHN.js";var de="varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position = p.xyww; }",pe=`varying vec3 vDir; uniform sampler2D map; uniform float fade;
   #define PI 3.141592653589793
   void main(){
     vec3 d = normalize(vDir);
