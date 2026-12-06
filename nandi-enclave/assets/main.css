@@ -178,3 +178,4 @@ img{height:auto}
 .nb-key i{flex:none;width:1.35rem;height:1.35rem;border-radius:50%;color:#fff;font-style:normal;font-size:.72rem;font-weight:700;display:grid;place-items:center}
 .nb-key small{display:block;font-weight:450;color:var(--dim);font-size:.76rem}
 @media(max-width:560px){.plot-table th:nth-child(4),.plot-table td:nth-child(4){display:none}.plot-table th button{padding:.6rem .35rem}.plot-table td{padding:.5rem .35rem}.plot-table td:last-child small{white-space:normal;max-width:6.2rem;line-height:1.2}}
+.x3d-link{display:flex;width:fit-content;align-items:center;gap:.2rem;margin-top:.45rem;font-weight:600;color:var(--green);text-decoration:underline;text-underline-offset:3px}.x3d-link .ic{width:.95rem;height:.95rem}

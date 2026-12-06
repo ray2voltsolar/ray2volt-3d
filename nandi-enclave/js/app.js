@@ -407,7 +407,7 @@ async function loadViewer() {
   btn.disabled = true; btn.classList.add('loading'); $('#load-label').textContent = 'Loading 3D model'; prog.hidden = false; msg.textContent = '';
   state.viewerLoading = (async () => {
     try {
-      const [mod, trees, lm] = await Promise.all([import('./viewer3d.js?v=4ef67589'), getJSON('data/trees.json'), getJSON('data/landmarks.json').catch(() => null)]);
+      const [mod, trees, lm] = await Promise.all([import('./viewer3d.js?v=a34b770b'), getJSON('data/trees.json'), getJSON('data/landmarks.json').catch(() => null)]);
       const v = await mod.createViewer(stage3d, {
         plots: state.plots, trees, model, landmarks: lm ? lm.landmarks : [],
         onProgress: (n, t) => { prog.firstElementChild.style.width = Math.min(100, (n / t) * 100).toFixed(1) + '%'; msg.textContent = `${mb(n)} of ${mb(t)}`; },
@@ -448,7 +448,7 @@ async function startPano(id) {
   if (!state.pano) {
     $('#pano-start').hidden = true; prog.hidden = false; msg.textContent = 'Loading viewer…';
     try {
-      const mod = await import('./pano.js?v=4ef67589');
+      const mod = await import('./pano.js?v=a34b770b');
       state.pano = mod.createPano(stage360, {
         panos,
         onProgress: (n, t) => { prog.firstElementChild.style.width = (t ? Math.min(100, (n / t) * 100) : 50).toFixed(1) + '%'; msg.textContent = t ? `${mb(n)} of ${mb(t)}` : mb(n); },
