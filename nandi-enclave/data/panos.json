@@ -1,0 +1,218 @@
+[
+ {
+  "id": "arch_out",
+  "title": "Entrance arch, from the highway side",
+  "file": "media/panos/arch_out.jpg",
+  "file_small": "media/panos/arch_out_2k.jpg",
+  "thumb": "media/panos/arch_out_thumb.jpg",
+  "yaw0": 180,
+  "pitch0": 4,
+  "pos": [
+   0.0,
+   63.5,
+   1.6
+  ],
+  "hotspots": [
+   {
+    "toId": "main_road",
+    "yaw": 180.0,
+    "pitch": 0.0,
+    "label": "Main road"
+   },
+   {
+    "toId": "drone",
+    "yaw": 152.1,
+    "pitch": 38.0,
+    "label": "Drone view"
+   }
+  ],
+  "placeholder": false,
+  "bytes": 1424707,
+  "bytes_small": 307930
+ },
+ {
+  "id": "main_road",
+  "title": "Main road, just inside the arch",
+  "file": "media/panos/main_road.jpg",
+  "file_small": "media/panos/main_road_2k.jpg",
+  "thumb": "media/panos/main_road_thumb.jpg",
+  "yaw0": 180,
+  "pitch0": 0,
+  "pos": [
+   0.0,
+   42.0,
+   1.6
+  ],
+  "hotspots": [
+   {
+    "toId": "arch_out",
+    "yaw": 0.0,
+    "pitch": 0.0,
+    "label": "Entrance arch"
+   },
+   {
+    "toId": "junction",
+    "yaw": 180.0,
+    "pitch": 0.0,
+    "label": "Junction"
+   },
+   {
+    "toId": "drone",
+    "yaw": 143.5,
+    "pitch": 38.0,
+    "label": "Drone view"
+   }
+  ],
+  "placeholder": false,
+  "bytes": 1397595,
+  "bytes_small": 292106
+ },
+ {
+  "id": "junction",
+  "title": "Central junction",
+  "file": "media/panos/junction.jpg",
+  "file_small": "media/panos/junction_2k.jpg",
+  "thumb": "media/panos/junction_thumb.jpg",
+  "yaw0": 90,
+  "pitch0": 0,
+  "pos": [
+   0.0,
+   0.0,
+   1.6
+  ],
+  "hotspots": [
+   {
+    "toId": "main_road",
+    "yaw": 0.0,
+    "pitch": 0.0,
+    "label": "Main road"
+   },
+   {
+    "toId": "park",
+    "yaw": 218.7,
+    "pitch": 0.0,
+    "label": "Park"
+   },
+   {
+    "toId": "apartment",
+    "yaw": 106.8,
+    "pitch": 0.0,
+    "label": "Apartment"
+   },
+   {
+    "toId": "drone",
+    "yaw": 106.7,
+    "pitch": 38.0,
+    "label": "Drone view"
+   }
+  ],
+  "placeholder": false,
+  "bytes": 1207647,
+  "bytes_small": 257922
+ },
+ {
+  "id": "park",
+  "title": "Park, on the walking track",
+  "file": "media/panos/park.jpg",
+  "file_small": "media/panos/park_2k.jpg",
+  "thumb": "media/panos/park_thumb.jpg",
+  "yaw0": 243,
+  "pitch0": 0,
+  "pos": [
+   -22.01,
+   -27.51,
+   1.6
+  ],
+  "hotspots": [
+   {
+    "toId": "junction",
+    "yaw": 38.7,
+    "pitch": 0.0,
+    "label": "Junction"
+   },
+   {
+    "toId": "drone",
+    "yaw": 76.0,
+    "pitch": 38.0,
+    "label": "Drone view"
+   }
+  ],
+  "placeholder": false,
+  "bytes": 1299802,
+  "bytes_small": 277409
+ },
+ {
+  "id": "apartment",
+  "title": "Apartment forecourt",
+  "file": "media/panos/apartment.jpg",
+  "file_small": "media/panos/apartment_2k.jpg",
+  "thumb": "media/panos/apartment_thumb.jpg",
+  "yaw0": 90,
+  "pitch0": 12,
+  "pos": [
+   115.5,
+   -34.8,
+   1.6
+  ],
+  "hotspots": [
+   {
+    "toId": "junction",
+    "yaw": 286.8,
+    "pitch": 0.0,
+    "label": "Junction"
+   },
+   {
+    "toId": "drone",
+    "yaw": 286.8,
+    "pitch": 38.0,
+    "label": "Drone view"
+   }
+  ],
+  "placeholder": false,
+  "bytes": 1341020,
+  "bytes_small": 284484
+ },
+ {
+  "id": "drone",
+  "title": "Drone view, 60 m up",
+  "file": "media/panos/drone.jpg",
+  "file_small": "media/panos/drone_2k.jpg",
+  "thumb": "media/panos/drone_thumb.jpg",
+  "yaw0": 335,
+  "pitch0": -32,
+  "pos": [
+   40.0,
+   -12.0,
+   60.0
+  ],
+  "hotspots": [
+   {
+    "toId": "arch_out",
+    "yaw": 332.1,
+    "pitch": -34.4,
+    "label": "Entrance arch"
+   },
+   {
+    "toId": "junction",
+    "yaw": 286.7,
+    "pitch": -45.0,
+    "label": "Junction"
+   },
+   {
+    "toId": "park",
+    "yaw": 256.0,
+    "pitch": -42.4,
+    "label": "Park"
+   },
+   {
+    "toId": "apartment",
+    "yaw": 106.8,
+    "pitch": -36.5,
+    "label": "Apartment"
+   }
+  ],
+  "placeholder": false,
+  "bytes": 1331220,
+  "bytes_small": 318800
+ }
+]

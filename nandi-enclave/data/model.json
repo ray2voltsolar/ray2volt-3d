@@ -1,0 +1,144 @@
+{
+ "coords": "scene metres (x east, y north, z up) -> glTF/three.js (x, z, -y): +X east, +Y up, -Z north",
+ "source": "blend",
+ "modules_built": [],
+ "ground": "Cycles top-down bake (albedo x sky visibility)",
+ "context": "surroundings terrain clipped to 1200 m square",
+ "site_rect": [
+  -100.0,
+  -92.0,
+  150.0,
+  93.0
+ ],
+ "context_square": [
+  -575.0,
+  -600.0,
+  625.0,
+  600.0
+ ],
+ "tiles": [
+  [
+   -100.0,
+   0.5,
+   25.0,
+   93.0
+  ],
+  [
+   25.0,
+   0.5,
+   150.0,
+   93.0
+  ],
+  [
+   -100.0,
+   -92.0,
+   25.0,
+   0.5
+  ],
+  [
+   25.0,
+   -92.0,
+   150.0,
+   0.5
+  ]
+ ],
+ "triangles": {
+  "core": 152596,
+  "context": 68632
+ },
+ "meshes": {
+  "core": 16,
+  "context": 5
+ },
+ "files": {
+  "context.glb": 3273592,
+  "context.m.glb": 1116060,
+  "core.glb": 7767776,
+  "core.m.glb": 2872636
+ },
+ "budgets": {
+  "surroundings": {
+   "budget": 34000,
+   "before": 459778,
+   "after_planar": 457282,
+   "final": 52784,
+   "instances": 1301,
+   "unique": 1301
+  },
+  "roads": {
+   "budget": 9000,
+   "before": 17424,
+   "after_planar": 17280,
+   "final": 8928,
+   "instances": 36,
+   "unique": 36
+  },
+  "commercial": {
+   "budget": 36000,
+   "before": 126078,
+   "after_planar": 125312,
+   "final": 35734,
+   "instances": 244,
+   "unique": 244
+  },
+  "sitework": {
+   "budget": 28000,
+   "before": 135004,
+   "after_planar": 134708,
+   "final": 28293,
+   "instances": 420,
+   "unique": 420
+  },
+  "park": {
+   "budget": 24000,
+   "before": 161096,
+   "after_planar": 160182,
+   "final": 23489,
+   "instances": 235,
+   "unique": 235
+  },
+  "apartment": {
+   "budget": 40000,
+   "before": 113366,
+   "after_planar": 108612,
+   "final": 39983,
+   "instances": 23,
+   "unique": 23
+  },
+  "arch": {
+   "budget": 34000,
+   "before": 43640,
+   "after_planar": 15976,
+   "final": 15976,
+   "instances": 5,
+   "unique": 5
+  }
+ },
+ "skipped": {
+  "name": 41372,
+  "animated": 13,
+  "collection": 2367,
+  "small": 6789,
+  "scatter": 0,
+  "ground": 791,
+  "nonmesh": 2
+ },
+ "trees": {
+  "count": 900,
+  "source": "scene NE_veg instances",
+  "counts": {
+   "avenue": 190,
+   "gulmohar": 11,
+   "royal_palm": 19,
+   "hedge": 317,
+   "frangipani": 15,
+   "shrub": 146,
+   "ashoka": 52,
+   "rain_tree": 9,
+   "coconut": 141
+  }
+ },
+ "built": "2026-12-06 08:04:10",
+ "seconds": 191.5,
+ "wrapped": false
+}

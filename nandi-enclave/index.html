@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nandi Enclave | Explore in 3D</title>
+<meta name="description" content="Nandi Enclave, near Nandi Circle, Srikalahasti: a gated layout of 88 plots with tree-lined roads, a garden park, highway-facing commercial plots and a G+5 apartment. Explore it in 3D, look around in 360° and browse the numbered site plan.">
+<meta name="theme-color" content="#162d24">
+<meta property="og:title" content="Nandi Enclave · An interactive site tour"><meta property="og:description" content="Orbit the 3D model, look around in 360° and explore the plots of Nandi Enclave, near Nandi Circle, Srikalahasti."><meta property="og:type" content="website"><meta property="og:url" content="https://3d.ray2voltsolar.com/nandi-enclave/"><meta property="og:image" content="https://3d.ray2voltsolar.com/nandi-enclave/media/poster.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://3d.ray2voltsolar.com/nandi-enclave/">
+<!--
+  Design: the client's reference site (assets/main.css, markup structure, icons, wordmark, Cormorant serif) re-based
+  for this build; DM Sans self-hosted (assets/dmsans.woff2, SIL OFL: assets/OFL_DMSans.txt). Heavy parts load on demand: js/viewer3d.js + models/*.glb ("Open 3D model"),
+  js/pano.js + media/panos/*.jpg ("Open 360° view"), media/film.mp4 (film dialog).
+-->
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="assets/dmsans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/serif.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/main.css">
+<script src="js/app.js" type="module"></script>
+</head>
+<body>
+<svg class="svg-bank" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="brand" viewBox="0 0 40 42"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3.5 36.5V12.8L20 4l16.5 8.8v23.7M8.6 36.5V16L20 9.9 31.4 16v20.5M14 36.5V19l6-3.3 6 3.3v17.5M2 37h36"/></g></symbol>
+<symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3.5 7.2l8.5 4.9 8.5-4.9M12 12v9"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="share-graphic" viewBox="0 0 24 24"><circle cx="18.5" cy="5" r="2.6"/><circle cx="5.5" cy="12" r="2.6"/><circle cx="18.5" cy="19" r="2.6"/><path d="m7.9 10.7 8.2-4.5m-8.2 7.1 8.2 4.5"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol><symbol id="next" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol><symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M4 5v5h5M5 9a8 8 0 1 1-.4 6"/></symbol>
+<symbol id="orbit" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-34 12 12)"/><circle cx="12" cy="12" r="2.5"/></symbol>
+<symbol id="focus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></symbol>
+<symbol id="plan-ic" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM11 4v16m0-9h10M3 14h8"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/></symbol>
+<symbol id="pano" viewBox="0 0 24 24"><path d="M3 6c6 2 12 2 18 0v12c-6-2-12-2-18 0z"/><path d="M9 12h6"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></symbol>
+</svg>
+<a class="skip" href="#explore">Skip to the 3D explorer</a>
+<header class="header"><div class="header-inner">
+<a class="wordmark" href="#overview" aria-label="Nandi Enclave overview"><svg aria-hidden="true"><use href="#brand"/></svg><span>Nandi Enclave</span></a>
+<nav id="site-nav" aria-label="Main navigation"><a class="nav-link active" href="#overview">Overview</a><a class="nav-link" href="#explore">3D explorer</a><a class="nav-link" href="#site-plan">Site plan</a><a class="nav-link" href="#look-around">Look around</a><a class="nav-link" href="#neighbourhood">Neighbourhood</a></nav>
+<div class="header-actions"><button class="share-btn" id="share" type="button"><svg class="ic"><use href="#share-graphic"/></svg><span>Share project</span></button><button id="menu-btn" class="icon-btn menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav"><svg class="ic"><use href="#menu"/></svg></button></div>
+</div></header>
+<main>
+<section id="overview" class="hero" aria-labelledby="hero-title">
+<div class="hero-photo"><img id="hero-img" src="media/hero.jpg" width="1920" height="1080" alt="The Nandi Enclave entrance arch opening onto the tree-lined 40 ft main road" fetchpriority="high"></div><div class="hero-shade"></div>
+<div class="hero-inner"><div class="hero-copy">
+<p class="location"><svg class="ic"><use href="#pin"/></svg> Near Nandi Circle, Srikalahasti</p>
+<h1 id="hero-title">Nandi <span>Enclave</span></h1>
+<p class="hero-description">A gated layout of 88 plots on tree-lined roads, with a garden park, 16 highway-facing commercial plots and a G+5 apartment on plot 76.</p>
+<div class="hero-ctas"><a href="#explore" id="hero-explore" class="btn btn-light"><svg class="ic"><use href="#cube"/></svg>Explore in 3D</a><a class="btn btn-film film-trigger" id="hero-film" href="#film" hidden><svg class="ic"><use href="#play"/></svg>Watch film <span class="runtime" id="film-runtime">film</span></a></div>
+</div>
+<div class="hero-gallery"><span id="hero-caption" aria-live="polite">Entrance arch</span><div class="gallery-buttons"><button id="hero-prev" type="button" aria-label="Previous project view"><svg class="ic"><use href="#prev"/></svg></button><button id="hero-next" type="button" aria-label="Next project view"><svg class="ic"><use href="#next"/></svg></button></div></div>
+</div></section>
+
+<section id="explore" class="explorer section" aria-labelledby="explorer-title"><div class="wrap">
+<div class="section-top"><div><p class="eyebrow"><i></i>Interactive masterplan</p><h2 id="explorer-title">Explore the enclave</h2></div><p class="intro">Choose a viewpoint, then rotate and zoom. Tap any plot for its size, area and facing.</p></div>
+<div class="explorer-grid">
+<div class="stage" id="stage3d" role="region" aria-label="Interactive 3D site model">
+<div class="v3d-layer" id="canvas-host"></div><div class="v3d-labels"></div>
+<div class="model-poster" id="model-poster"><img id="poster-img" src="media/view_overview.jpg" width="1280" height="720" alt="Aerial view of the full Nandi Enclave layout" loading="lazy"><span class="poster-scrim"></span></div>
+<span class="stage-name"><svg class="ic"><use href="#cube"/></svg><span id="stage-name">Site overview</span></span>
+<div class="stage-legend legend" id="stage-legend" hidden><span><i class="lg-com"></i>Commercial</span><span><i class="lg-apt"></i>Apartment</span></div>
+<div class="stage-tools" id="stage-tools" hidden><button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in"><svg class="ic"><use href="#plus"/></svg></button><button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out"><svg class="ic"><use href="#minus"/></svg></button><button id="reset-view" type="button" aria-label="Reset current view" title="Reset current view"><svg class="ic"><use href="#reset"/></svg></button><button id="labels-btn" type="button" aria-pressed="true" aria-label="Hide plot numbers" title="Plot numbers"><svg class="ic"><use href="#tag"/></svg></button><button id="overlay-btn" type="button" aria-pressed="true" aria-label="Hide commercial and apartment colours" title="Plot colours"><svg class="ic"><use href="#layers"/></svg></button></div>
+<div id="loader-box" class="stage-center"><button id="load-model" class="load-model" type="button"><svg class="ic"><use href="#orbit"/></svg><span id="load-label">Open 3D model</span></button><div class="load-progress" id="load-progress" hidden><i></i></div><p id="load-status" role="status"></p></div>
+<div class="stage-bottom"><span class="hint" id="stage-hint"><svg class="ic"><use href="#orbit"/></svg><span>Interactive site model</span></span><button id="expand-view" type="button" aria-label="Expand explorer" title="Expand explorer"><svg class="ic"><use href="#expand"/></svg></button></div>
+</div>
+<aside class="views" aria-labelledby="views-title"><h3 id="views-title">Viewpoints</h3><div class="view-list" id="view-list"></div></aside>
+</div></div></section>
+
+<section id="site-plan" class="plan-section section" aria-labelledby="plan-title"><div class="wrap">
+<div class="plan-grid">
+<div class="plan-art" id="planbox">
+<svg id="plan" role="img" aria-label="Numbered site plan, north up. Tap a plot for details."></svg>
+<span class="north" aria-hidden="true">▲<br>N</span>
+<div class="stage-tools"><button id="plan-in" type="button" aria-label="Zoom in on the plan" title="Zoom in"><svg class="ic"><use href="#plus"/></svg></button><button id="plan-out" type="button" aria-label="Zoom out on the plan" title="Zoom out"><svg class="ic"><use href="#minus"/></svg></button><button id="plan-reset" type="button" aria-label="Fit the whole plan" title="Fit plan"><svg class="ic"><use href="#reset"/></svg></button></div>
+<div class="legend"><span><i class="lg-res"></i>Residential</span><span><i class="lg-com"></i>Commercial</span><span><i class="lg-apt"></i>Apartment</span><span><i class="lg-park"></i>Park</span></div>
+</div>
+<div class="plan-copy"><p class="eyebrow"><i></i>Project details</p><h2 id="plan-title">The site plan</h2><p>88 numbered plots on 40 ft and 30 ft cement concrete roads. The 50-cent park lies on the western side by the highway; the highway-facing plots are commercial, and the G+5 apartment stands on plot 76 at the south-east corner.</p>
+<div class="facts">
+<div><b>3.33 acres</b><small>Plotted area · 1,45,054 sq ft</small></div>
+<div><b>2,015</b><small>Ankanams plotted</small></div>
+<div><b>0.52 acres</b><small>Park · 50 cents</small></div>
+<div><b>1.33 acres</b><small>Roads · 40 ft &amp; 30 ft</small></div>
+</div>
+<div class="plan-actions"><a class="btn btn-green" href="#plot-list" id="open-table"><svg class="ic"><use href="#plan-ic"/></svg>View table</a><a class="map-link" href="https://maps.app.goo.gl/zWCQbRiJpSZDe7Je7" target="_blank" rel="noopener"><svg class="ic"><use href="#pin"/></svg>Open in Maps</a></div>
+<p class="plan-hint">Pinch or use + / − to zoom the plan. Figures as stated on the layout plan.</p>
+</div>
+</div>
+<details class="plan-table" id="plot-list">
+<summary><span>Plot table <small id="tcount">88 plots</small></span><svg class="ic"><use href="#next"/></svg></summary>
+<div class="table-tools">
+<input id="plot-q" type="search" inputmode="numeric" placeholder="Plot number" aria-label="Find a plot by number">
+<div class="seg" id="use-seg" role="group" aria-label="Filter by use"><button type="button" data-u="" aria-pressed="true">All</button><button type="button" data-u="residential" aria-pressed="false">Residential</button><button type="button" data-u="commercial" aria-pressed="false">Commercial</button></div>
+<div class="seg" id="face-seg" role="group" aria-label="Filter by facing"><button type="button" data-f="" aria-pressed="true">Any facing</button><button type="button" data-f="North" aria-pressed="false">N</button><button type="button" data-f="East" aria-pressed="false">E</button><button type="button" data-f="South" aria-pressed="false">S</button><button type="button" data-f="West" aria-pressed="false">W</button></div>
+</div>
+<div class="table-wrap"><table class="plot-table" id="plot-table">
+<thead><tr><th data-k="no" aria-sort="ascending"><button type="button">No.</button></th><th data-k="size"><button type="button">Size</button></th><th data-k="sqft" class="n"><button type="button">Sq ft</button></th><th data-k="sqyd" class="n"><button type="button">Sq yd</button></th><th data-k="ank" class="n"><button type="button">Ankanam</button></th><th data-k="face"><button type="button">Facing</button></th></tr></thead>
+<tbody></tbody></table></div>
+<p class="plan-hint">Dimensions approximate — from the layout plan. 1 sq yd = 9 sq ft; 1 ankanam = 72 sq ft.</p>
+</details>
+</div></section>
+
+<section id="look-around" class="explorer section" aria-labelledby="look-title"><div class="wrap">
+<div class="section-top"><div><p class="eyebrow"><i></i>360° views</p><h2 id="look-title">Look around</h2></div><p class="intro">Stand inside the layout. Drag to look around, pinch to zoom, and tap a marker to move.</p></div>
+<div class="explorer-grid">
+<div class="stage" id="stage360" role="region" aria-label="360 degree view">
+<div class="pano-layer"></div><div class="pano-hotspots"></div>
+<div class="model-poster" id="pano-poster-box"><img id="pano-poster" src="media/view_arch.jpg" width="1280" height="720" alt="" loading="lazy"><span class="poster-scrim"></span></div>
+<span class="stage-name"><svg class="ic"><use href="#pano"/></svg><span id="pano-name">360° view</span></span>
+<span class="placeholder-note" id="pano-badge" hidden>Preview image · final render to follow</span>
+<div class="stage-tools" id="pano-tools" hidden><button id="pano-in" type="button" aria-label="Zoom in" title="Zoom in"><svg class="ic"><use href="#plus"/></svg></button><button id="pano-out" type="button" aria-label="Zoom out" title="Zoom out"><svg class="ic"><use href="#minus"/></svg></button></div>
+<div id="pano-veil" class="stage-center"><button id="pano-start" class="load-model" type="button"><svg class="ic"><use href="#pano"/></svg><span>Open 360° view</span></button><div class="load-progress" id="pano-prog" hidden><i></i></div><p id="pano-msg" role="status"></p></div>
+<div class="stage-bottom"><span class="hint"><svg class="ic"><use href="#orbit"/></svg><span id="pano-hint">Drag to look around</span></span><button id="pano-fs" type="button" aria-label="Expand 360° view" title="Expand"><svg class="ic"><use href="#expand"/></svg></button></div>
+</div>
+<aside class="views" aria-labelledby="pano-views-title"><h3 id="pano-views-title">Viewpoints</h3><div class="view-list" id="pano-thumbs"></div></aside>
+</div></div></section>
+
+<section id="neighbourhood" class="nbhd section" aria-labelledby="nb-title"><div class="wrap">
+<div class="nbhd-grid">
+<div class="nbhd-map" id="nb-map" role="img" aria-label="Diagram of nearby landmarks around Nandi Enclave, north up"></div>
+<div><p class="eyebrow"><i></i>Location</p><h2 id="nb-title">Near Nandi Circle</h2>
+<p class="nb-lead">Nandi Enclave sits on the Srikalahasti – Nellore Road, a short walk from Nandi Circle, with churches, temples, schools and everyday services close by.</p>
+<div class="nb-groups" id="nb-groups"></div>
+<p class="nb-foot">Approximate straight-line distances, from public map data. <a class="map-link" href="https://maps.app.goo.gl/zWCQbRiJpSZDe7Je7" target="_blank" rel="noopener"><svg class="ic"><use href="#pin"/></svg>Open in Maps</a></p>
+</div>
+</div>
+</div></section>
+
+<section id="features" class="features section" aria-labelledby="feat-title"><div class="wrap">
+<div class="section-top"><div><p class="eyebrow"><i></i>Inside the layout</p><h2 id="feat-title">Built for everyday living</h2></div><p class="intro">What the layout plan provides, shown in the 3D model.</p></div>
+<div class="feature-strip" id="feature-strip"></div>
+</div></section>
+</main>
+
+<footer><div class="wrap footer-inner"><a class="wordmark" href="#overview"><svg aria-hidden="true"><use href="#brand"/></svg><span>Nandi Enclave</span></a><p>Residential layout concept <span>·</span> Near Nandi Circle, Srikalahasti</p></div>
+<div class="wrap footer-meta"><div class="contact" id="contact"></div><p>3D visualisation is an artist's impression; dimensions are approximate and subject to the approved layout plan.</p></div></footer>
+
+<dialog id="film-dialog" aria-labelledby="film-title"><div class="dialog-heading"><div><p class="eyebrow"><i></i>Project film</p><h2 id="film-title">Nandi Enclave</h2></div><button class="icon-btn" id="film-close" type="button" aria-label="Close film"><svg class="ic"><use href="#close"/></svg></button></div>
+<video id="film-player" preload="none" controls playsinline aria-label="Nandi Enclave walkthrough film"></video>
+<div class="film-foot"><p id="film-status">Architectural walkthrough</p></div>
+</dialog>
+<dialog id="share-dialog" class="share-dialog" aria-labelledby="share-title"><div class="dialog-heading"><h2 id="share-title">Share this project</h2><button class="icon-btn" id="share-close" type="button" aria-label="Close sharing"><svg class="ic"><use href="#close"/></svg></button></div><label for="share-url">Project link</label><input id="share-url" readonly><button class="btn btn-green" id="copy-link" type="button">Copy link</button></dialog>
+
+<aside class="plot-card" id="card" hidden aria-labelledby="card-h" role="dialog">
+<div class="pc-head"><div><span class="pc-use" id="card-use"><i></i><span>Residential plot</span></span><h3 id="card-h">Plot</h3><p class="pc-blk" id="card-blk"></p></div><button class="icon-btn" id="card-x" type="button" aria-label="Close plot details"><svg class="ic"><use href="#close"/></svg></button></div>
+<div class="pc-area"><div><b id="card-sqft">–</b><small>sq ft</small></div><div><b id="card-sqyd">–</b><small>sq yd</small></div><div><b id="card-ank">–</b><small>ankanams</small></div></div>
+<dl class="pc-rows"><div><dt>Dimensions</dt><dd id="card-dims"></dd></div><div><dt>Facing</dt><dd id="card-face"></dd></div></dl>
+<div class="pc-tags" id="card-tags"></div>
+<p class="pc-dup" id="card-dup" hidden></p>
+<p class="pc-note">Dimensions approximate — from the layout plan.</p>
+<div class="pc-actions"><button class="btn btn-green" id="card-3d" type="button"><svg class="ic"><use href="#cube"/></svg>Show in 3D</button><button class="btn btn-outline" id="card-plan" type="button"><svg class="ic"><use href="#plan-ic"/></svg>Show on plan</button></div>
+</aside>
+<div id="toast" class="toast" role="status"></div>
+</body>
+</html>
