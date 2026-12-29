@@ -82,10 +82,12 @@ export function stepOvers(site) {
   return out;
 }
 
-/** Bare conductor from the west slope down the west wall at `v`, starting at `u`. */
-function downWest(site, u, v) {
+/** Bare conductor from the west slope down the west wall at `v`, starting at `u`; on the wall it goes over to `to` just under the gutter. It passes in front of the louvres. */
+function downWest(site, u, v, to = v) {
   const at = (x) => [x, v, sheetZ(site, x, v) + .012], eave = -site.BUILDING.roof.u1;
-  return [at(u), at(eave + .02), ...roundGutter(site, -1, v, site.BUILDING.roof.eaveZ + .01, .035), [eave - .035, v, site.groundZ(eave - .5, v)]];
+  const { louvre } = site.BUILDING.westWall, proud = .115;                // the ledges of the louvre band stand 0.10 m out
+  const gutter = roundGutter(site, -1, v, site.BUILDING.roof.eaveZ + .01, proud), across = to === v ? [] : [[eave - proud, to, gutter.at(-1)[2]]];
+  return [at(u), at(eave + .02), ...gutter, ...across, [eave - proud, to, louvre.z0 - .10], [eave - .035, to, louvre.z0 - .22], [eave - .035, to, site.groundZ(eave - .5, to)]];
 }
 /** Bare conductor along the west verge of the extension at (u, v) and down its wall. */
 function downExt(site, v) {
@@ -98,7 +100,9 @@ export function conductors(site) {
   const { lightningArresters, earthPits } = site.BOS, { ext, front } = site.BUILDING, lay = (u, v) => [u, v, sheetZ(site, u, v) + .012];
   const lightning = lightningArresters.map((m) => {
     const to = m.downTo; let points;
-    if (Math.abs(m.v) < site.BUILDING.roof.v1) points = near(m.v, to.v) ? downWest(site, m.u, to.v) : [lay(m.u, m.v), ...downWest(site, m.u - .3, to.v)];
+    if (m.roofRun) {                                                        // round the modules: along the free strips, over the gutter, then along the wall to its place
+      points = [lay(m.u, m.v), ...m.roofRun.slice(0, -1).map(([a, b]) => lay(a, b)), ...downWest(site, ...m.roofRun.at(-1), to.v)];
+    } else if (Math.abs(m.v) < site.BUILDING.roof.v1) points = near(m.v, to.v) ? downWest(site, m.u, to.v) : [lay(m.u, m.v), ...downWest(site, m.u - .3, to.v)];
     else if (m.v < ext.v1) { const v = m.v - .4, u = ext.u0 + .14; points = [lay(m.u, m.v), lay(m.u, v), lay(u, v), ...downExt(site, to.v)]; }
     else {
       const e = front.sheet.u0, foot = site.groundZ(to.u, to.v);
@@ -108,7 +112,7 @@ export function conductors(site) {
     return { id: m.id, pit: m.pit, kind: 'lightning', points };
   });
   // frame bonds: the pits that serve the module frames beside the west walls
-  const frames = earthPits.filter((p) => /^Module frames and rails/.test(p.role)).map((p) => ({ id: p.id, pit: p.id, kind: 'frames', points: p.v < ext.v1 ? downExt(site, p.v) : downWest(site, -site.BUILDING.roof.u1 + 1, p.v) }));
+  const frames = earthPits.filter((p) => /^Module frames and rails/.test(p.role)).map((p) => ({ id: p.id, pit: p.id, kind: 'frames', points: p.v < ext.v1 ? downExt(site, p.v) : downWest(site, -site.BUILDING.roof.u1 + 1, p.downV ?? p.v) }));     // `downV`: where the wall is free, when that is not straight above the pit
   return [...lightning, ...frames];
 }
 

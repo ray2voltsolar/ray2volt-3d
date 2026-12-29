@@ -50,7 +50,7 @@ export function planePoint(plane, a, b, offset = 0) { return add(add(add(plane.e
 export function planeLocal(plane, p) { const d = sub(p, plane.eaveStart); return { u: dot(d, plane.u), v: dot(d, plane.v), h: dot(d, plane.n) }; }
 
 /**
- * The five roof planes that carry modules. Plane-local axes: s (called `a` in planePoint) runs along the eave from eaveStart,
+ * The five roof planes of the site; config.js (plant) decides which of them carry modules. Plane-local axes: s (called `a` in planePoint) runs along the eave from eaveStart,
  * t (`b`) runs up the slope. `surface` says what the modules stand on.
  */
 export const ROOF_PLANES = {

@@ -813,6 +813,12 @@ async function boot() {
   };
   function showBuildingCard(key) {
     const b = site.BLOCKS[key], data = summary.perBlock[key];
+    if (!data.modules) {
+      const front = key === 'FE' || key === 'FW';
+      ui.showCard(`<h3>${front ? 'Front building' : escapeHtml(b.name)}</h3><dl><dt>Solar modules</dt><dd>None, this roof stays free</dd></dl>
+        <button class="btn sm" data-view="${front ? 'frontBuilding' : 'extension'}">View building</button>`);
+      return;
+    }
     ui.showCard(`<h3>${escapeHtml(b.name)}</h3><dl><dt>Modules</dt><dd>${formatIN(data.modules)}</dd>
       <dt>Installed capacity</dt><dd>${formatIN(data.kwp, 2)} kWp</dd><dt>Strings</dt><dd>${data.strings}</dd>
       <dt>Facing, tilt</dt><dd>${facing(b.azimuthDeg)}, ${b.tiltDeg.toFixed(1)}°</dd>

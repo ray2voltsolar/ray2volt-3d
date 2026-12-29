@@ -29,9 +29,24 @@ export function createLabelRenderer(container) {
 
 /** Preset that shows what a label names. */
 function labelView(L) {
+  if (L.free) return { S: 'extension', FE: 'frontBuilding', FW: 'frontBuilding' }[L.block];
   if (L.block) return 'plane' + L.block;
   if (L.view) return L.view;
   return { road: 'photo3', lt: 'ltPanel', 'ST-1': 'inverter' }[L.id] || L.id;
+}
+
+/** Labels of the contract, the roofs brought to the plant: over the modules where a slope carries some, a plain name where it carries none (one name for the front building). */
+function siteLabels(site) {
+  const modules = site.computeLayout();
+  return site.LABELS.flatMap((L) => {
+    if (!L.block) return [L];
+    const own = modules.filter((m) => m.block === L.block);
+    if (own.length) { const at = (k) => own.reduce((sum, m) => sum + m.center[k], 0) / own.length; return [{ ...L, x: at(0), y: at(1), z: at(2) + 4 }]; }
+    if (L.block === 'FW') return [];
+    if (L.block !== 'FE') return [{ ...L, sub: '', free: true }];
+    const F = site.BUILDING.front, [x, y] = site.b2p((F.u0 + F.u1) / 2, (F.v0 + F.v1) / 2);
+    return [{ ...L, x, y, title: 'Front building', sub: '', free: true }];
+  });
 }
 
 /**
@@ -71,7 +86,7 @@ export function createSiteLabels(site, onClick) {
     id:p.id, kind:'equipment', view, x:p.p[0], y:p.p[1], z:p.p[2]+(p.mast || .28),
     title, sub:p.id, nearby:true,
   }));
-  const all = [...site.LABELS, ...details(site.BOS.lightningArresters,'Lightning arrester','lightning'),
+  const all = [...siteLabels(site), ...details(site.BOS.lightningArresters,'Lightning arrester','lightning'),
     ...details(site.BOS.earthPits,'Earth pit','earthing')];
   for (const L of all) {
     const el = document.createElement('button');
@@ -91,7 +106,7 @@ export function createSiteLabels(site, onClick) {
     obj.center.set(0.5, 1.0);
     obj.userData.kind = L.kind;
     obj.userData.view = L.view = labelView(L);
-    obj.userData.priority = L.block ? 1 : 0;
+    obj.userData.priority = L.block ? (L.free ? 1 : 2) : 0;
     if (L.nearby) el.classList.add('lbl-leader');
     obj.onBeforeRender = (_renderer, _scene, camera) => {
       viewer = camera;
@@ -104,7 +119,7 @@ export function createSiteLabels(site, onClick) {
     group.add(obj);
     items.push(obj);
   }
-  // declutter priority: roof labels (with kWp) first, then the order of site.LABELS
+  // declutter priority: roofs with modules (with kWp) first, then the other roofs, then the order of site.LABELS
   const ranked = items.slice().sort((a,b) => b.userData.priority - a.userData.priority);
   const labels = {
     group, items, activeView: null,

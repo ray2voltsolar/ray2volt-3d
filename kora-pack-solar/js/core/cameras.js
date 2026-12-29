@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-import { SITE, BUILDING, BLOCKS, PLANE_IDS, PHOTO_VIEWS, INVERTER_STATIONS, BOS, b2p, groundZ, groundZAt, computeLayout, shadingSolids, p2b } from '../site-data.js';
+import { SITE, BUILDING, BLOCKS, PLANE_IDS, PHOTO_VIEWS, INVERTER_STATIONS, BOS, LAYOUT, ROOF_PLANES, planePoint, b2p, groundZ, groundZAt, computeLayout, shadingSolids, p2b } from '../site-data.js';
 
 const ORTHO_H0 = 50;        // base half-height of the ortho frustum (zoom 1)
 const ORTHO_STANDOFF = 210; // ortho camera distance from the target
@@ -30,7 +30,13 @@ const { roof, frontWall, ext, front, portico } = BUILDING;
 const box = (b, z0, z1) => [b.u0, b.u1].flatMap(u => [b.v0, b.v1].flatMap(v => [[u, v, z0], [u, v, z1]]));
 const gable = [[roof.ridgeU, roof.v0, roof.ridgeZ], [roof.ridgeU, roof.v1, roof.ridgeZ]];
 const MAIN = [...box(roof, 0, roof.eaveZ), ...gable, ...box({ ...roof, v0: roof.v1 }, 0, frontWall.topZ)];
-const MAIN_ROOF = [...box(roof, roof.eaveZ, roof.eaveZ), ...gable];
+const PLANT_PLANES = PLANE_IDS.filter((id) => LAYOUT.planes[id].placed);        // the roof slopes that carry modules
+/** The part of a roof slope that the modules cover, from edge to top, with `rim` metres round it (plan points). */
+const field = (id, rim) => {
+  const p = ROOF_PLANES[id], { s0, s1 } = LAYOUT.planes[id].extent, a = Math.max(0, s0 - rim), b = Math.min(p.width, s1 + rim);
+  return [[a, 0], [b, 0], [b, p.length], [a, p.length]].map(([s, t]) => planePoint(p, s, t));
+};
+const PLANT = PLANT_PLANES.flatMap((id) => field(id, 6));
 const EXT = box(ext, 0, ext.highZ);
 const FRONT = box(front, 0, front.ridgeZ);
 const ALL = [...MAIN, ...EXT, ...FRONT];
@@ -53,13 +59,13 @@ const middle = [(siteU[0] + siteU[1]) / 2, (siteV[0] + siteV[1]) / 2];
 // ---------------------------------------------------------------- close-ups, placed from the plant data
 const rise = Math.tan(roof.pitchDeg * DEG);
 const eastRoof = (u) => roof.ridgeZ - (u - roof.ridgeU) * rise;
-const la = BOS.lightningArresters[0], pit = BOS.earthPits[0], ladder = BOS.access.ladder, lt = BOS.ltPanel;
+const la = BOS.lightningArresters[0], pit = BOS.earthPits.find((p) => p.role.startsWith('Inverters')) ?? BOS.earthPits[0], ladder = BOS.access.ladder, lt = BOS.ltPanel;
 // the mounting close-up looks at a module of the lowest row of the east slope, beside a cross walkway
 function mountingView() {
   const row = computeLayout().filter(q => q.plane === 'E' && q.row === 0).sort((a, b) => a.s0 - b.s0), pitch = row[1].s0 - row[0].s0;
   const m = row.find((q, i) => i && q.s0 - row[i - 1].s0 > 1.4 * pitch) ?? row[0];      // first module beyond a gap: its edge is open to view
   const u = roof.u1 - m.t0 * Math.cos(roof.pitchDeg * DEG), v = roof.v0 + m.s0, z = eastRoof(u);
-  return pose([u + 1, v - 1.1, z + .75], [u - .35, v + .3, z + .1], 42);
+  return pose([u + 1.1, v - 1.25, z + 1.0], [u - .75, v + .45, z + .1], 48);
 }
 
 function stationView(st) {
@@ -68,9 +74,9 @@ function stationView(st) {
   const aside = st.wall === 'main-W' ? .35 : 1.2;
   // stand a few metres out from the wall and to one side, at eye level
   return pose([st.u + nu * 5.2 - nv * along, st.v + nv * 5.2 - nu * along * aside, st.z + 1.65],
-    [st.u, st.v + (nu ? .15 * along : 0), st.z + 1.5], aside < 1 ? 66 : 58);
+    [st.u, st.v + (nu ? .15 * along : 0), st.z + 1.5], aside < 1 ? 74 : 58);
 }
-const PLANE_VIEW = { E: [78, 46], W: [-78, 46], S: [172, 44], FE: [70, 42], FW: [-64, 42] };
+const PLANE_VIEW = { E: [78, 46], W: [-78, 46] };
 
 export const VIEWS = {
   overview: { ...fit(ALL, 33, 30, 38, { tall: [15, 39] }), label: 'Overview', key: '1', group: 'main' },
@@ -80,14 +86,14 @@ export const VIEWS = {
   east: { ...fit([...MAIN, ...EXT], 74, 17, 36, { tall: [40, 26] }), label: 'East side', key: '4', group: 'main' },
   west: { ...fit([...MAIN, ...EXT], -112, 21, 36, { tall: [-150, 28] }), label: 'West side', group: 'main' },
   drone: { ...fit(ALL, 33, 30, 38, { tall: [15, 39] }), label: 'Drone orbit', key: '0', group: 'main', drone: true },
-  mainRoof: { ...fit(MAIN_ROOF, 38, 54, 38, { tall: [8, 58] }), label: 'Main roof', key: '5', group: 'roof' },
+  mainRoof: { ...fit(PLANT, 38, 50, 38, { world: true, tall: [8, 58] }), label: 'Main roof', key: '5', group: 'roof' },
   extension: { ...fit(EXT, 158, 38, 38, { tall: [128, 48] }), label: 'South extension', key: '6', group: 'roof' },
   frontBuilding: { ...fit(FRONT, 40, 38, 38), label: 'Front building', key: '7', group: 'roof' },
-  ...Object.fromEntries(PLANE_IDS.map((id) => ['plane' + id, { ...fit(BLOCKS[id].polygon.map(([e, n]) => [e, n, BLOCKS[id].center[2]]), ...PLANE_VIEW[id], 38, { world: true }),
+  ...Object.fromEntries(PLANT_PLANES.map((id) => ['plane' + id, { ...fit(field(id, 1), ...PLANE_VIEW[id], 38, { world: true }),
     label: BLOCKS[id].short, title: BLOCKS[id].name, group: 'plane' }])),
-  detailArray: { ...pose([roof.ridgeU + .3, 12, roof.ridgeZ + 1.65], [16, -8, eastRoof(16)], 58), label: 'Array from the ridge', group: 'detail' },
+  detailArray: { ...pose([roof.ridgeU + .3, 6, roof.ridgeZ + 2.2], [12, 22, eastRoof(12) - 1], 58), label: 'Array from the ridge', group: 'detail' },
   detailStructure: { make: mountingView, label: 'Mounting detail', group: 'detail' },
-  inverter: { ...stationView(INVERTER_STATIONS[0]), label: 'Inverter station', title: 'Inverter station 1', key: '8', group: 'detail' },
+  inverter: { ...stationView(INVERTER_STATIONS[0]), label: 'Inverter station', title: 'Inverter station', key: '8', group: 'detail' },
   ...Object.fromEntries(INVERTER_STATIONS.slice(1).map((st, i) => [st.id, { ...stationView(st), label: `Inverter station ${i + 2}`, group: 'detail' }])),
   access: { ...pose(above(ladder.u + 8, ladder.v - 3.5, 1.7), [ladder.u, ladder.v + 1.5, ladder.topZ * .62], 55), label: 'Roof access ladder', group: 'detail' },
   ltPanel: { ...pose(above(lt.u - 1.5, lt.v - 5.5, 1.65), above(lt.u, lt.v, 1.2), 50), label: 'Solar LT panel', group: 'detail' },

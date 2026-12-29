@@ -39,7 +39,7 @@ export function buildWalkways(ctx) {
     } else if (w.kind === 'cross') {
       let [a0, a1] = [w.s0 + CROSS_MARGIN, w.s1 - CROSS_MARGIN];
       for (const tray of site.BOS.dcTrays) {                        // the cable tray shares the route: the grating takes the free side
-        const run = tray.route.slice(1).map((r, i) => [r, tray.route[i]].map((e) => site.planeLocal(plane, e.p))).find(([p, r]) => Math.abs(p.u - r.u) < 0.1 && Math.abs(p.v - r.v) > 5 && p.u > w.s0 - 0.2 && p.u < w.s1 + 0.2);
+        const run = tray.route.slice(1).map((r, i) => [r, tray.route[i]].map((e) => site.planeLocal(plane, e.p))).find(([p, r]) => Math.abs(p.u - r.u) < 0.1 && Math.abs(p.v - r.v) > 5 && Math.max(p.v, r.v) < plane.length && p.u > w.s0 - 0.2 && p.u < w.s1 + 0.2);
         if (!run) continue;
         const s = run[0].u, clear = tray.width / 2 + 0.03;
         if (s < (w.s0 + w.s1) / 2) a0 = Math.max(a0, s + clear); else a1 = Math.min(a1, s - clear);
@@ -110,16 +110,17 @@ function mountGeometry(site, end, low) {
   return q.build();
 }
 
+const HOLES = 1.40;                                                 // m between the mounting holes on the long side of the module (datasheet)
 /** Where the clamps sit: on both long edges of every module, a mid clamp where a neighbour lies across the gap, else an end clamp. */
 function clampPoints(site, modules) {
   const { gap } = site.MOUNTING, rib = site.BUILDING.roof.sheet.ribPitch, covered = coverage(modules), seen = new Map();
   for (const m of modules) for (const part of [0.22, 0.78]) for (const side of [-1, 1]) {     // clamp zones — assumed
-    let s, t, end;
+    let s, t, end;                                                    // portrait: at the mounting holes, HOLES apart
     if (m.o === 'L') {
       s = (Math.floor((m.s0 + part * m.sizeU) / rib) + 0.5) * rib;  // the rail follows a sheet crest up the slope
       t = side < 0 ? m.t0 - gap / 2 : m.t1 + gap / 2; end = !covered(m, m.row + side, s, t + side * gap);
     } else {
-      s = side < 0 ? m.s0 - gap / 2 : m.s1 + gap / 2; t = m.t0 + part * m.sizeV; end = !covered(m, m.row, s + side * gap, t);
+      s = side < 0 ? m.s0 - gap / 2 : m.s1 + gap / 2; t = (m.t0 + m.t1) / 2 + (part < .5 ? -HOLES : HOLES) / 2; end = !covered(m, m.row, s + side * gap, t);
     }
     const key = `${m.plane}/${s.toFixed(2)}/${t.toFixed(2)}`;
     if (!seen.has(key)) seen.set(key, { plane: m.plane, o: m.o, s, t, end, side });

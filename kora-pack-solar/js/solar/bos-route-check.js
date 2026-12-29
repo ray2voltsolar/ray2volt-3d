@@ -2,7 +2,7 @@
 //   tools/node -e "import('./webapp/js/solar/bos-route-check.js').then(async (c) => console.log(c.checkRoutes(await import('./webapp/js/site-data.js'))))"
 import { conductors, dcRuns, roofLegs, stepOvers, walkRects } from './bos-route.js';
 
-/** { trayLegs, overModule: [..], onCentreLine: [..], nearestCentre (m), stepOvers, badPoints } — the first two lists must be empty. */
+/** { trayLegs, overModule: [..], onCentreLine: [..], conductorsAtModules: [..], nearestCentre (m), stepOvers, badPoints } — the first three lists must be empty. */
 export function checkRoutes(site) {
   const legs = roofLegs(site), ways = walkRects(site), overModule = [], onCentreLine = [];
   let nearestCentre = Infinity;
@@ -17,6 +17,11 @@ export function checkRoutes(site) {
       if (off < half) onCentreLine.push(`${l.id} on ${w.plane}/${w.kind} (${off.toFixed(2)} m from its centre line)`);
     }
   }
+  // Down conductors on the roof keep 0.15 m from every module.
+  const conductorsAtModules = conductors(site).flatMap(({ id, points }) => points.slice(1).flatMap((b, i) => {
+    const a = points[i], e = .15, strip = { u0: Math.min(a[0], b[0]) - e, u1: Math.max(a[0], b[0]) + e, v0: Math.min(a[1], b[1]) - e, v1: Math.max(a[1], b[1]) + e };
+    return Math.max(a[2], b[2]) < 8 || id.startsWith('EP') ? [] : boxes.filter((m) => overlap(strip, m)).map((m) => `${id} at ${m.id}`);     // the frame bonds (EP) start at the modules
+  }));
   const all = [...dcRuns(site), ...conductors(site)], badPoints = all.filter((r) => r.points.some((p, i) => !p.every(Number.isFinite) || (i && Math.hypot(...p.map((x, k) => x - r.points[i - 1][k])) < .02))).map((r) => r.id);
-  return { trayLegs: legs.length, overModule, onCentreLine, nearestCentre: +nearestCentre.toFixed(3), stepOvers: stepOvers(site).length, badPoints };
+  return { trayLegs: legs.length, overModule, onCentreLine, conductorsAtModules, nearestCentre: +nearestCentre.toFixed(3), stepOvers: stepOvers(site).length, badPoints };
 }

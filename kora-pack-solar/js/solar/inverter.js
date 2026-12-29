@@ -170,7 +170,7 @@ function* stationSteps(ctx) {
     paint.box((lo + hi) / 2, .70, base + .007, hi - lo, .56, .014, MAT, 'd');
     paint.box(centre, 1.09, base + .002, to - from - .08, .05, .004, YELLOW, 'd');
     metal.box((lo + hi) / 2, .012, .26, hi - lo + .1, .006, .032, 0xa8aeac, 'b');
-    for (const pit of site.BOS.earthPits.filter((p) => p.role.includes(`station ${s.id.slice(3)}`))) {
+    for (const pit of site.BOS.earthPits.filter((p) => /^Inverters/.test(p.role))) {
       const a = along(pit.u, pit.v), near = a < lo ? lo : a > hi ? hi : a; if (near !== a) metal.box((a + near) / 2, .012, .26, Math.abs(a - near) + .1, .006, .032, 0xa8aeac, 'b');
       metal.box(a, .012, .13 + floor / 2, .032, .006, .26 - floor, 0xa8aeac, 'b');
       const out = (pit.u - s.u) * nu + (pit.v - s.v) * nv;                       // and along the ground to the cover of the pit

@@ -86,7 +86,7 @@ function drawLtPanel({ metal, paint, labels, site, fine }) {
       paint.box(x, face + .032, split + .52, .22, .014, .22, 0xe3b52f, 'b'); paint.rod([x, face + .036, split + .52], [x, face + .058, split + .52], .062, 0xb02a20, fine ? 16 : 7, .058, true); paint.box(x, face + .070, split + .52, .03, .028, .14, 0xb02a20, 'b');
     } else if (i === 3) {   // metering: a wide window on the energy meter
       paint.box(x, face + .031, split + .48, .34, .012, .30, 0x8d9694, 'b'); paint.box(x, face + .038, split + .48, .29, .004, .25, 0x2e3a3e, 'b'); paint.box(x, face + .041, split + .52, .17, .003, .07, 0x9db59a, 'b');
-    } else for (let k = 0; k < 2; k++) {   // incoming switches, one for each inverter station
+    } else for (let k = 0; k < 2; k++) {   // incoming switches, one for each inverter
       const zz = split + .38 + k * .26; paint.box(x, face + .031, zz, .20, .010, .15, 0xb9beb9, 'b'); paint.box(x + .02, face + .040, zz, .11, .020, .07, DARK, 'b'); paint.box(x + .02, face + .056, zz, .022, .024, .05, 0x9ea6a4, 'b');
     }
     // Meter behind a small window in every section, phase lamps above it.

@@ -328,7 +328,7 @@ export function computeLayout() {
 }
 /**
  * Walkways of every plane as plane-local rectangles {plane, kind, s0, s1, t0, t1, corners (plan, on the sheet)}:
- * kind 'clean' = 0.5 m cleaning walkway between row groups; 'cross' = 1.0 m fire and access route across the slope;
+ * kind 'clean' = 0.75 m cleaning walkway between row groups; 'cross' = 1.0 m fire and access route across the slope;
  * 'edge' = the clear strips along the eave, the top and both ends (the ridge strips of E and W together form the 1.0 m spine route).
  */
 export function walkways() {
@@ -336,7 +336,13 @@ export function walkways() {
   for (const id of PLANE_IDS) {
     const P = ROOF_PLANES[id], L = LAYOUT.planes[id], sb = L.setback;
     const rect = (kind, s0, s1, t0, t1) => out.push({ plane: id, kind, s0, s1, t0, t1, corners: [planePoint(P, s0, t0), planePoint(P, s1, t0), planePoint(P, s1, t1), planePoint(P, s0, t1)] });
-    for (const w of L.walkways) rect('clean', sb.start, P.width - sb.end, w.t0, w.t1);
+    if (!L.placed && id !== 'S') continue;                                    // a roof without modules has no walkways; the extension keeps its edges, which carry the way up
+    const run = L.extent || { s0: sb.start, s1: P.width - sb.end };
+    for (const w of L.walkways) {                                             // a walkway may pass a skylight, but it never ends on one: it stops short of it
+      let { s0, s1 } = run;
+      for (const k of SKYLIGHTS) if (k.plane === id && k.t0 < w.t1 && k.t1 > w.t0) { if (k.s0 < s1 && k.s1 > s1) s1 = k.s0 - CONFIG.skylightClear; if (k.s0 < s0 && k.s1 > s0) s0 = k.s1 + CONFIG.skylightClear; }
+      rect('clean', s0, s1, w.t0, w.t1);
+    }
     for (const c of L.cross) rect('cross', c.s0, c.s1, 0, P.length);
     rect('edge', 0, P.width, 0, sb.eave); rect('edge', 0, P.width, L.usedT, P.length); rect('edge', 0, sb.start, 0, P.length); rect('edge', P.width - sb.end, P.width, 0, P.length);
   }
@@ -346,7 +352,7 @@ export function walkways() {
 // ---------------------------------------------------------------------------
 // ELECTRICAL AND BALANCE OF SYSTEM — every position and route below is ASSUMED (to be fixed at the detailed survey)
 // ---------------------------------------------------------------------------
-/** [{id:'S001', index, plane, inverter, mppt (input number on its inverter, 1 to 9), mpptStrings (1, or 2 where two strings of the same plane and length share the input), modules (19; 16 on the front building), first (index of its first module), vocStcV, vocColdV, vmpV, impA, iscA, kwp, u, v (centroid)}] */
+/** [{id:'S001', index, plane, inverter, mppt (input number on its inverter, 1 to 9), mpptStrings (1, or 2 where two strings of the same plane and length share the input), modules (17), first (index of its first module), vocStcV, vocColdV, vmpV, impA, iscA, kwp, u, v (centroid)}] */
 export const STRINGS = LAYOUT.strings;
 /** [{id:'INV-01', kw:125, station, strings, mppts (inputs used, at most 9), mpptDoubled (inputs with two strings), modules, dcKwp, dcAc, perPlane:{E:..}, stage}] */
 export const INVERTERS = LAYOUT.inverters;
@@ -356,8 +362,7 @@ export const STAGE1 = LAYOUT.stage1;
 const pt = (u, v, z) => ({ u, v, z, p: b2p(u, v, z) });
 const zMain = (u) => RIDGE_Z - Math.abs(u) * TAN_P, zExt = (v) => EXT.lowZ + (v - EXT.v0) * EXT.pitchRatio;
 const invOf = (st) => INVERTERS.filter((v) => v.station === st).map((v) => v.id);
-const crossV = (i) => { const e = LAYOUT.planes.E.cross[i], w = LAYOUT.planes.W.cross[1 - i]; return +(((e.s0 + e.s1) / 2 - HALF_L + HALF_L - (w.s0 + w.s1) / 2) / 2).toFixed(2); };
-const CROSS_V = { S: crossV(0), N: crossV(1) };                    // the two cross routes of the main roof (the east and west planes agree within 0.5 m)
+const CROSS_V = (() => { const e = LAYOUT.planes.E.cross[0], w = LAYOUT.planes.W.cross[0]; return +(((e.s0 + e.s1) / 2 - (w.s0 + w.s1) / 2) / 2).toFixed(2); })();   // the cross route of the plant (the east and west slopes agree within 0.5 m)
 /**
  * Inverter stations: wall-mounted rows of 125 kW string inverters with their AC combiner panel, in shade, at the edge of the building.
  * x, y = plan position of the centre of the equipment wall; normal = direction the equipment faces (plan); u, v, z = BUILDING frame, z = floor level.
@@ -366,57 +371,37 @@ const station = (id, wall, u, v, normalB, where) => { const ids = invOf(id); ret
   width: Math.max(2.4, ids.length * 1.62 + 1.2), frontClearM: 1.2, mountZ: 1.1,
   equipment: [`${ids.length} × 125 kW string inverter${ids.length > 1 ? 's' : ''}`, 'AC combiner panel with isolator', 'data logger', 'fire extinguishers', 'safety signage'], where }; };
 export const INVERTER_STATIONS = [
-  station('ST-1', 'ext-W', EXT.u0 - 0.05, -66.0, [-1, 0], 'west wall of the south extension, in the service yard'),
-  station('ST-2', 'main-W', -WALL_U - 0.05, CROSS_V.S, [-1, 0], 'west wall of the main shed, under the lean-to, below the southern cross route'),
-  station('ST-3', 'main-W', -WALL_U - 0.05, CROSS_V.N, [-1, 0], 'west wall of the main shed, under the lean-to, below the northern cross route'),
-  station('ST-4', 'main-E', WALL_U + 0.05, 55.0, [1, 0], 'east wall of the main shed near the front, under the loading canopy'),
+  station('ST-1', 'main-W', -WALL_U - 0.05, CROSS_V, [-1, 0], 'west wall of the main shed, under the lean-to, below the cross route of the plant'),
 ].filter((s) => s.inverters.length);
 /** Everything else of the balance of system. Routes are polylines of BUILDING-frame points {u, v, z, p:[plan xyz]} (z = centre line of the tray or cable). */
 export const BOS = (() => {
   const T = 0.16;                                                    // tray centre line above the sheet crest
   const ridgeW = (v) => pt(-0.25, v, zMain(0.25) + T), eaveW = (v) => pt(-HALF_W + 0.35, v, zMain(HALF_W - 0.35) + T), eaveE = (v) => pt(HALF_W - 0.35, v, zMain(HALF_W - 0.35) + T);
-  const vS = -HALF_L + 0.3, vN = HALF_L - 0.45;                      // in the gable strips, clear of the walking line
+  // The cross routes of the two slopes lie 0.35 m apart, so the tray follows the south edge of each and steps over on the east side of the ridge, in the strip that carries no modules.
+  const edgeE = +(LAYOUT.planes.E.cross[0].s0 - HALF_L + 0.13).toFixed(2), edgeW = +(HALF_L - LAYOUT.planes.W.cross[0].s1 + 0.24).toFixed(2);   // the western one also clears the window strip below it
   // from the main roof over the eave gutter to the wall below it: out past the gutter, down, back to the wall (sign: -1 west, +1 east)
   const overGutter = (sign, v) => [pt(sign * (HALF_W + 0.72), v, zMain(HALF_W - 0.35) + T - 0.03), pt(sign * (HALF_W + 0.72), v, EAVE_Z - 0.31), pt(sign * (WALL_U + 0.12), v, EAVE_Z - 0.61)];
-  const crossTray = (id, v, st) => ({ id, serves: st, width: 0.20, note: 'lidded tray along the south edge of the cross route, both slopes, down the west wall to the station',
-    route: [eaveE(v - 0.35), pt(0.25, v - 0.35, zMain(0.25) + T), ridgeW(v - 0.35), eaveW(v - 0.35), ...overGutter(-1, v - 0.35), pt(-WALL_U - 0.12, v - 0.35, 2.6)] });
+  const crossTray = (id, st) => ({ id, serves: st, width: 0.20, note: 'lidded tray along the south edge of the cross route, both slopes, down the west wall to the station',
+    route: [eaveE(edgeE), pt(1.1, edgeE, zMain(1.1) + T), pt(1.1, edgeW, zMain(1.1) + T), pt(0.25, edgeW, zMain(0.25) + T), ridgeW(edgeW), eaveW(edgeW), ...overGutter(-1, edgeW), pt(-WALL_U - 0.12, edgeW, 2.6)] });
   const LTP = pt(-33.6, 79.2, 0);                                     // main LT panel beside the switchyard
   return {
     dcTrays: [
-      { id: 'DC-1', serves: 'ST-1', width: 0.20, note: 'south gable strip of the main roof and the west edge of the extension roof, down the extension wall to the station',
-        route: [eaveE(vS), pt(0, vS, RIDGE_Z + T), eaveW(vS),
-          // square over the gable edge of the main roof, down to the extension, then west along its top strip
-          pt(-HALF_W + 0.35, -HALF_L - 0.12, zMain(HALF_W - 0.35) + T - 0.015), pt(-HALF_W + 0.35, -HALF_L - 0.62, zExt(EXT.v1 - 0.4) + T), pt(-HALF_W + 0.35, EXT.v1 - 0.4, zExt(EXT.v1 - 0.4) + T), pt(EXT.u0 + 0.35, EXT.v1 - 0.4, zExt(EXT.v1 - 0.4) + T), pt(EXT.u0 + 0.35, -66.0, zExt(-66.0) + T), pt(EXT.u0 - 0.12, -66.0, zExt(-66.0) - 0.3), pt(EXT.u0 - 0.12, -66.0, 2.6)] },
-      { id: 'DC-1S', serves: 'ST-1', width: 0.15, note: 'along the top strip of the extension roof to the west edge',
-        route: [pt(EXT.u1 - 1.0, EXT.v1 - 0.4, EXT.highZ - 0.04 + T), pt(-HALF_W + 0.46, EXT.v1 - 0.4, EXT.highZ - 0.04 + T)] },   // ends where it joins DC-1
-      crossTray('DC-2', CROSS_V.S, 'ST-2'), crossTray('DC-3', CROSS_V.N, 'ST-3'),
-      { id: 'DC-4', serves: 'ST-4', width: 0.15, note: 'north end strip of the east slope to the east eave, down the wall under the canopy',
-        route: [pt(1.0, vN, zMain(1.0) + T), eaveE(vN), pt(HALF_W - 0.35, 55.0, zMain(HALF_W - 0.35) + T), ...overGutter(1, 55.0), pt(WALL_U + 0.12, 55.0, 2.6)] },
-      { id: 'DC-4F', serves: 'ST-4', width: 0.15, note: 'front building: along its ridge to the south end, across the verandah roof, down a verandah post, in a buried duct across the forecourt, up to the station',
-        route: [pt(FRONT.ridgeU, FI.v1 - 0.5, FRONT.ridgeZ + T), pt(FRONT.ridgeU, FI.v0 + 0.2, FRONT.ridgeZ + T), pt(FRONT.ridgeU, FI.v0 - 0.2, FRONT.verandahInnerZ + T), pt(FRONT.ridgeU, FRONT.v0 + 0.3, FRONT.fasciaTopZ + T), pt(FRONT.ridgeU, FRONT.v0 - 0.12, FRONT.edgeSoffitZ), pt(FRONT.ridgeU, FRONT.v0 - 0.12, 0.05), pt(FRONT.ridgeU, FRONT.v0 - 1.0, -0.4), pt(36.6, 74.0, -0.4), pt(36.6, 56.2, -0.4), pt(WALL_U + 0.12, 56.2, 0.1), pt(WALL_U + 0.12, 56.2, 1.2)] },
+      crossTray('DC-1', 'ST-1'),
     ],
     acRoutes: [
-      { id: 'AC-W', from: 'ST-1', to: 'LT', cable: 'armoured aluminium cables in a covered trench along the west service lane', route: [pt(EXT.u0 - 0.6, -66.0, 0.4), pt(-43.0, -66.0, -0.5), pt(-43.0, -44.0, -0.5), pt(-42.6, CROSS_V.S, -0.5), pt(-42.6, CROSS_V.N, -0.5), pt(-42.6, 62.5, -0.5), pt(-36.0, 72.0, -0.5), pt(LTP.u, LTP.v - 1.0, -0.5), pt(LTP.u, LTP.v - 0.4, 0.4)] },
-      { id: 'AC-2', from: 'ST-2', to: 'AC-W', cable: 'armoured cable, wall to trench', route: [pt(-WALL_U - 0.3, CROSS_V.S, 0.4), pt(-42.6, CROSS_V.S, -0.5)] },
-      { id: 'AC-3', from: 'ST-3', to: 'AC-W', cable: 'armoured cable, wall to trench', route: [pt(-WALL_U - 0.3, CROSS_V.N, 0.4), pt(-42.6, CROSS_V.N, -0.5)] },
-      { id: 'AC-N', from: 'ST-4', to: 'LT', cable: 'armoured aluminium cable in a buried duct along the front planting strip', route: [pt(WALL_U + 0.3, 55.0, 0.4), pt(36.4, 62.3, -0.5), pt(-36.0, 62.3, -0.5), pt(-36.0, 72.0, -0.5)] },
+      { id: 'AC-1', from: 'ST-1', to: 'LT', cable: 'armoured aluminium cables in a covered trench along the west service lane', route: [pt(-WALL_U - 0.3, CROSS_V, 0.4), pt(-42.6, CROSS_V, -0.5), pt(-42.6, 62.5, -0.5), pt(-36.0, 72.0, -0.5), pt(LTP.u, LTP.v - 1.0, -0.5), pt(LTP.u, LTP.v - 0.4, 0.4)] },
     ],
     ltPanel: { ...LTP, size: [3.6, 0.9, 2.1], note: 'main solar LT panel and metering cubicle beside the outdoor switchyard — position assumed' },
     lightningArresters: [
-      { id: 'LA-1', ...pt(-0.42, 34.0, zMain(0.42)), mast: 4.0, pit: 'EP-1', downTo: pt(-WALL_U - 0.2, 34.35, 0) },      // at the west edge of the ridge walkway, not on its walking line; the conductor clears the window strip of that bay
-      { id: 'LA-2', ...pt(-0.42, -27.0, zMain(0.42)), mast: 4.0, pit: 'EP-2', downTo: pt(-WALL_U - 0.2, -27.0, 0) },
-      { id: 'LA-3', ...pt(-9.0, EXT.v1 - 0.6, EXT.highZ), mast: 4.0, pit: 'EP-3', downTo: pt(EXT.u0 - 0.2, -85.7, 0) },   // clear of the cross route of the extension roof; down the west wall south of its louvre band
-      { id: 'LA-4', ...pt(FRONT.ridgeU, FI.v1 - 0.3, FRONT.ridgeZ), mast: 4.0, pit: 'EP-4', downTo: pt(FRONT.u0 - 0.2, FRONT.v1 - 0.2, 0) },
+      { id: 'LA-1', ...pt(-0.42, 34.0, zMain(0.42)), mast: 4.0, pit: 'EP-1', roofRun: [[-1.1, 34.0], [-1.1, 58.6]], downTo: pt(-WALL_U - 0.2, 59.3, 0) },   // at the west edge of the ridge walkway, not on its walking line; the conductor runs along the free strip beside the ridge and down the free strip behind the front wall, so that it passes no module
+      { id: 'LA-2', ...pt(-0.42, 2.0, zMain(0.42)), mast: 4.0, pit: 'EP-2', downTo: pt(-WALL_U - 0.2, 2.0, 0) },          // just behind the last modules
     ],
     earthPits: [
-      { id: 'EP-1', role: 'Lightning arrester 1', ...pt(-43.6, 34.0, 0) }, { id: 'EP-2', role: 'Lightning arrester 2', ...pt(-43.6, -27.0, 0) },
-      { id: 'EP-3', role: 'Lightning arrester 3', ...pt(EXT.u0 - 1.6, -85.7, 0) }, { id: 'EP-4', role: 'Lightning arrester 4', ...pt(FRONT.u0 - 1.6, FRONT.v1 - 0.2, 0) },
-      { id: 'EP-5', role: 'Module frames and rails, south', ...pt(EXT.u0 - 1.6, -62.0, 0) }, { id: 'EP-6', role: 'Inverters and AC panel, station 1', ...pt(EXT.u0 - 1.6, -70.5, 0) },
-      { id: 'EP-7', role: 'Module frames and rails, centre', ...pt(-43.6, CROSS_V.S - 3, 0) }, { id: 'EP-8', role: 'Inverters and AC panel, station 2', ...pt(-43.6, CROSS_V.S + 3, 0) },
-      { id: 'EP-9', role: 'Module frames and rails, north', ...pt(-43.6, CROSS_V.N - 3, 0) }, { id: 'EP-10', role: 'Inverters and AC panel, station 3', ...pt(-43.6, CROSS_V.N + 3, 0) },
-      { id: 'EP-11', role: 'Module frames, front building, and station 4', ...pt(WALL_U + 5.6, 57.6, 0) }, { id: 'EP-12', role: 'Main solar LT panel', ...pt(LTP.u + 2.6, LTP.v - 1.2, 0) },
+      { id: 'EP-1', role: 'Lightning arrester 1', ...pt(-36.6, 59.7, 0) }, { id: 'EP-2', role: 'Lightning arrester 2', ...pt(-43.6, 2.0, 0) },
+      { id: 'EP-3', role: 'Module frames and rails, front', ...pt(-43.6, CROSS_V + 8, 0), downV: 31.0 }, { id: 'EP-4', role: 'Module frames and rails, rear', ...pt(-43.6, CROSS_V - 8, 0) },
+      { id: 'EP-5', role: 'Inverters and AC panel', ...pt(-43.6, CROSS_V + 3, 0) }, { id: 'EP-6', role: 'Main solar LT panel', ...pt(LTP.u + 2.6, LTP.v - 1.2, 0) },
     ],
-    waterPoints: [pt(0.33, -50, zMain(0.33)), pt(0.33, -10, zMain(0.33)), pt(0.33, 30, zMain(0.33)), pt(-20, EXT.v1 - 0.7, EXT.highZ - 0.07), pt(FRONT.ridgeU + 0.32, FI.v0 + 0.3, FRONT.ridgeZ)].map((p, i) => ({ id: `WP-${i + 1}`, ...p })),
+    waterPoints: [pt(0.33, 10, zMain(0.33)), pt(0.33, 30, zMain(0.33)), pt(0.33, 50, zMain(0.33))].map((p, i) => ({ id: `WP-${i + 1}`, ...p })),
     // roof access: a caged ladder on the east wall of the extension near its south-east corner, a handrailed walkway up the east edge of the
     // extension roof, a short stair onto the main roof, then the south gable strip and the ridge spine
     access: {
@@ -426,8 +411,8 @@ export const BOS = (() => {
       width: 0.75, handrail: true,
     },
     earthStrip: 'galvanised earth strip from the rails and the equipment to the pits',
-    levels: 'z of everything on the roofs and walls is absolute (above the shed floor). z of things on or in the ground (earth pits, the LT panel, buried routes, the feet of down conductors) is relative to the ground there: add groundZ(u, v). It is 0 at all of them except near the LT panel (about 0.1 m) and at the front building (EP-4: about 1.5 m).',
-    note: 'Inverter stations, cable routes, lightning arresters, earth pits, water points and the access ladder are shown at assumed positions.',
+    levels: 'z of everything on the roofs and walls is absolute (above the shed floor). z of things on or in the ground (earth pits, the LT panel, buried routes, the feet of down conductors) is relative to the ground there: add groundZ(u, v). It is 0 at all of them except near the LT panel (about 0.1 m).',
+    note: 'The inverter station, cable routes, lightning arresters, earth pits, water points and the access ladder are shown at assumed positions.',
   };
 })();
 
@@ -459,8 +444,8 @@ export const PROPOSAL = {
   installation: 'Metal-sheet rooftop, flush mounted', inverter: `${INVERTERS.length} × 125 kW class three-phase string inverters`,
   structure: 'Aluminium mini-rails on the sheet crests, mid and end clamps',
   dcCable: '6 sq mm solar cable, UV resistant, double insulated, 1500 V DC, in lidded trays', acCable: 'Armoured aluminium cables in a covered trench',
-  earthing: `${12} earth pits with maintenance-free electrodes`, lightning: '4 lightning arresters with dedicated earth pits',
-  monitoring: 'Data logger with the inverter manufacturer\'s monitoring platform', safety: 'Fire extinguishers at every inverter station, DC and AC hazard signage, handrailed roof access',
+  earthing: `${BOS.earthPits.length} earth pits with maintenance-free electrodes`, lightning: '2 lightning arresters with dedicated earth pits',
+  monitoring: 'Data logger with the inverter manufacturer\'s monitoring platform', safety: 'Fire extinguishers at the inverter station, DC and AC hazard signage, handrailed roof access',
   warranties: { module: '12 years product / 30 years performance' },
 };
 
@@ -526,8 +511,8 @@ export const PHOTO_VIEWS = [
 // ---------------------------------------------------------------------------
 export const LABELS = (() => {
   const L = []; const s = LAYOUT.perBlock;
-  for (const b of PLANE_IDS) { const c = BLOCKS[b].center; L.push({ id: `block-${b}`, kind: 'roof', x: c[0], y: c[1], z: c[2] + 4, title: BLOCKS[b].name, sub: `${s[b].modules.toLocaleString('en-IN')} modules · ${s[b].kwp.toLocaleString('en-IN', { minimumFractionDigits: 2 })} kWp`, block: b }); }
-  for (const st of INVERTER_STATIONS) L.push({ id: st.id, kind: 'equipment', x: st.x, y: st.y, z: 4.2, title: `Inverter station ${st.id.slice(3)}`, sub: `${st.inverters.length} × ${CONFIG.inverterKw} kW` });
+  for (const b of PLANE_IDS.filter((id) => s[id].modules)) { const run = LAYOUT.planes[b].extent, c = planePoint(ROOF_PLANES[b], (run.s0 + run.s1) / 2, ROOF_PLANES[b].length / 2); L.push({ id: `block-${b}`, kind: 'roof', x: c[0], y: c[1], z: c[2] + 4, title: BLOCKS[b].name, sub: `${s[b].modules.toLocaleString('en-IN')} modules · ${s[b].kwp.toLocaleString('en-IN', { minimumFractionDigits: 2 })} kWp`, block: b }); }
+  for (const st of INVERTER_STATIONS) L.push({ id: st.id, kind: 'equipment', x: st.x, y: st.y, z: 4.2, title: INVERTER_STATIONS.length > 1 ? `Inverter station ${st.id.slice(3)}` : 'Inverter station', sub: `${st.inverters.length} × ${CONFIG.inverterKw} kW` });
   const lt = BOS.ltPanel; L.push({ id: 'lt', kind: 'equipment', x: lt.p[0], y: lt.p[1], z: 3.4 + groundZ(lt.u, lt.v), title: 'Solar LT panel', sub: 'beside the switchyard' });
   const r = ROAD.centerline[4]; L.push({ id: 'road', kind: 'context', x: r[0], y: r[1], z: 1 + groundZAt(r[0], r[1]), title: 'Village road', sub: '' });
   return L;

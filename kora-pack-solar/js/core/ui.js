@@ -31,6 +31,8 @@ const ICON = {
 };
 
 export function createUI({ site, summary, views, handlers }) {
+  const used = site.PLANE_IDS.filter((id) => summary.perPlane[id].modules > 0);      // the roof planes that carry modules: only these get rows, legends and views of their own
+  const offered = (k) => views[k].group !== 'plane' || used.includes(k.replace(/^plane/, ''));
   const H = handlers;
   const ui = {};
   const P = site.PROJECT;
@@ -232,7 +234,7 @@ export function createUI({ site, summary, views, handlers }) {
   // ---------------- SUMMARY
   {
     const s = summary, basis = site.ENERGY_BASIS, plant = site.PROPOSAL, B = site.BUILDING;
-    const rows = Object.entries(s.perPlane).map(([id, plane]) => `<tbody class="clickable" data-roof="${id}">
+    const rows = Object.entries(s.perPlane).filter(([id]) => used.includes(id)).map(([id, plane]) => `<tbody class="clickable" data-roof="${id}">
         <tr><th colspan="4" scope="rowgroup"><i style="background:${site.PLANE_COLORS[id]}"></i><button class="table-link">${escapeHtml(site.BLOCKS[id].name)}</button><small>${facing(s.azimuthDeg[id])} (${Math.round(s.azimuthDeg[id])}°), tilt ${site.BLOCKS[id].tiltDeg.toFixed(1)}°</small></th></tr>
         <tr><td>${formatIN(plane.modules)}</td><td>${formatIN(plane.kwp, 2)}</td><td>${plane.strings}</td><td>${formatIN(plane.annualKwh)}</td></tr></tbody>`).join('');
     const specs = pairs => '<dl class="design-data">' + pairs.map(([k,v]) =>
@@ -241,7 +243,7 @@ export function createUI({ site, summary, views, handlers }) {
     const lengths = [...new Set(site.STRINGS.map(st => st.modules))].sort((a, b) => b - a);
     const unitValues = key => [...new Set(site.INVERTERS.map(unit => unit[key]))].sort((a, b) => a - b);
     const perUnit = unitValues('strings'), inputs = unitValues('mppts');
-    const tilts = [...new Set(Object.values(site.BLOCKS).map(b => b.tiltDeg.toFixed(1)))].sort((a, b) => b - a);
+    const tilts = [...new Set(used.map(id => site.BLOCKS[id].tiltDeg.toFixed(1)))].sort((a, b) => b - a);
     const precision = site.ROOF_TRACE_META.precisionM;
     $('#paneSummary').innerHTML = `
       <div class="summary-site"><strong>${escapeHtml(P.customer)}</strong><span>${escapeHtml(P.systemLabel)}</span><span>${escapeHtml(P.subtitle)}</span><span>Indicative site model, prepared by ${escapeHtml(P.preparedBy)}</span><span id="summarySun"></span></div>
@@ -254,13 +256,14 @@ export function createUI({ site, summary, views, handlers }) {
       <h2 class="sec">Roof planes</h2>
       <table class="tbl" id="roofTable"><thead><tr><th>Modules</th><th>kWp</th><th>Strings</th><th>kWh, year 1 (est.)</th></tr></thead>${rows}
         <tfoot><tr><th colspan="4" scope="rowgroup">Total</th></tr><tr><td>${formatIN(s.modules)}</td><td>${formatIN(s.kwp, 2)}</td><td>${s.strings}</td><td>${formatIN(s.annualKwh)}</td></tr></tfoot></table>
+      <p class="note">The modules stand on the front part of the main roof, from the front wall backwards. The rest of the main roof, the south extension and the front building stay free.</p>
       <h2 class="sec">Estimated monthly generation, year 1</h2>
       <div class="chart" id="monthlyChart"></div>
       <p class="note">Values in thousand kWh. ${escapeHtml(basis.note)}</p>
       <h2 class="sec">Plant design</h2>
       ${specs([
         ['Module', site.MODULE.label], ['Mounting', site.MOUNTING.label],
-        ['Tilt', `${tilts.join('°, ')}° (parallel to each roof)`],
+        ['Tilt', `${tilts.join('°, ')}° (parallel to the roof)`],
         ['Inverters', plant.inverter], ['Strings', `${s.strings} strings of ${lengths.join(' or ')} modules; each inverter takes ${perUnit.join(' or ')} strings on ${inputs.join(' or ')} MPPT inputs`],
         ['DC-to-AC ratio', s.dcAcRatio.toFixed(2)], ['String voltage', `Voc ${Math.round(s.vocColdV)} V at ${site.CONFIG.siteMinTempC} °C (inverter limit ${formatIN(s.inverterMaxDcV)} V)`]
       ])}
@@ -281,7 +284,7 @@ export function createUI({ site, summary, views, handlers }) {
         ${list([
           'Elevations and roof pitch of the south extension and of the front building, which were built after the site video.',
           'Heights of the trees, the chimney and the water tower.',
-          'Positions of the inverter stations, cable routes, lightning arresters, earth pits, water points and the access ladder.',
+          'Positions of the inverter station, cable routes, lightning arresters, earth pits, water points and the access ladder.',
           `Energy: long-term satellite-derived irradiance, performance ratio ${basis.performanceRatio}, no bifacial gain.`,
           'Depth of the module frame.'])}
         <p>All of these are to be confirmed by a site survey and a structural check of the roofs.</p>
@@ -418,7 +421,7 @@ export function createUI({ site, summary, views, handlers }) {
     for (const [g, title] of groups) {
       html += `<h2 class="sec">${title}</h2><div class="view-list">`;
       for (const [k, v] of Object.entries(views)) {
-        if (v.group !== g) continue;
+        if (v.group !== g || !offered(k)) continue;
         html += `<button class="view-btn" data-view="${k}" title="${escapeHtml(v.note || v.title || v.label)}"><span>${escapeHtml(v.title || v.label)}</span>${v.key ? `<kbd>${v.key}</kbd>` : ''}</button>`;
       }
       html += '</div>';
@@ -435,7 +438,7 @@ export function createUI({ site, summary, views, handlers }) {
     const item = (k) => `<button class="vb" data-view="${k}" title="${escapeHtml(name(k) + (views[k].key ? ` (${views[k].key})` : ''))}">${ic[k] || ''}<span>${escapeHtml(short[k] || views[k].label)}</span></button>`;
     const pick = (id, label, title, keys) => `<select class="vb" id="${id}" aria-label="${title}"><option value="">${label}</option>
         ${keys.map(k => `<option value="${k}">${escapeHtml(name(k))}</option>`).join('')}</select>`;
-    const inGroup = (...groups) => Object.keys(views).filter(k => groups.includes(views[k].group));
+    const inGroup = (...groups) => Object.keys(views).filter(k => groups.includes(views[k].group) && offered(k));
     vb.innerHTML = `<div class="vb-row">
       <button class="vb vb-walk" id="vbWalk" title="Walk through the site at eye level (W)" aria-haspopup="menu" aria-expanded="false" aria-controls="walkMenu">${ICON.walk}<span>Walkthrough</span></button>
       <span class="sep"></span>
@@ -551,10 +554,10 @@ export function createUI({ site, summary, views, handlers }) {
   // One row per plane for the many strings; the inverters fit in two columns.
   const swatch = (color, label) => `<div class="legend-row"><i class="swatch" style="background:${color}"></i><span>${escapeHtml(label)}</span></div>`;
   const LEGENDS = {
-    strings: () => ({ title: 'Electrical strings', html: Object.entries(summary.perPlane).map(([id, plane]) =>
+    strings: () => ({ title: 'Electrical strings', html: Object.entries(summary.perPlane).filter(([id]) => used.includes(id)).map(([id, plane]) =>
       `<div class="legend-row"><b>${plane.strings} strings</b><span>${escapeHtml(site.BLOCKS[id].name)}</span></div>`).join('') + `<p class="note">${summary.strings} strings in all. Neighbouring strings have different colours; select a module to read its string.</p>` }),
     inverters: () => ({ title: 'Inverters', html: `<div class="legend-grid">${site.INVERTERS.map(v => swatch(site.INVERTER_COLORS[v.id], v.id)).join('')}</div>` }),
-    planes: () => ({ title: 'Roof planes', html: Object.values(site.BLOCKS).map(b => swatch(site.PLANE_COLORS[b.id], b.name)).join('') }),
+    planes: () => ({ title: 'Roof planes', html: used.map(id => site.BLOCKS[id]).map(b => swatch(site.PLANE_COLORS[b.id], b.name)).join('') }),
   };
   ui.setColorMode = (mode, plantVisible) => {
     $('#colorMode').value = mode;

@@ -133,7 +133,7 @@ function plateSheet(ctx) {
     for (const [text, size, at] of lines) { c.font = `bold ${size}px Arial, Helvetica, sans-serif`; c.fillText(text, x + w / 2, y + at, w - 12); }
   };
   const NAVY = '#20384f', PAPER = '#f6f6f2', YELLOW = '#ffc42e', INK = '#191919', span = (ids) => (ids.length > 1 ? `${ids[0]} to ${ids.at(-1)}` : ids[0]);
-  site.INVERTER_STATIONS.forEach((s, i) => plate(s.id, i % 2 * 256, (i >> 1) * 64, 256, 64, NAVY, PAPER, [[`Inverter station ${s.id.slice(3)}`, 27, 23], [span(s.inverters), 19, 47]]));
+  site.INVERTER_STATIONS.forEach((s, i) => plate(s.id, i % 2 * 256, (i >> 1) * 64, 256, 64, NAVY, PAPER, [[site.INVERTER_STATIONS.length > 1 ? `Inverter station ${s.id.slice(3)}` : 'Inverter station', 27, 23], [span(s.inverters), 19, 47]]));
   plate('lt', 0, 128, 256, 64, NAVY, PAPER, [['Solar LT panel', 31, 33]]);
   plate('ac', 256, 128, 256, 64, PAPER, NAVY, [['AC combiner panel', 26, 33]]);
   const hazard = (id, x, title, sub) => {
@@ -148,8 +148,9 @@ function plateSheet(ctx) {
   plate('isolator', 256, 256, 128, 32, PAPER, INK, [['DC isolators', 16, 17]]); cells.white = [390, 262, 116, 20];
   plate('rating', 256, 288, 128, 32, '#e4e6e1', '#3c4647', [[`${K.inverterKw} kW`, 17, 11], [`${K.mpptPerInverter} MPPT inputs`, 11, 24]]);
   site.INVERTERS.forEach((v, i) => plate(v.id, i % 4 * 128, 320 + (i >> 2) * 32, 128, 32, NAVY, PAPER, [[v.id, 21, 17]]));
+  const incomer = (k) => `Incomer: ${site.INVERTERS.slice(k * 2, k * 2 + 2).map((v, i) => (i ? v.id.slice(4) : v.id)).join(', ')}`;     // two incoming switches in each of the two sections
   // Free cells beside the last inverter plate and the earth pit plates: the safety notice and the duties of the LT panel.
-  [['authorised', 128, 416, 'Authorised persons only', '#8d1f18', PAPER], ['lt-out', 256, 416, 'Outgoing feeder', PAPER, INK], ['lt-in-a', 384, 416, 'Incomer: ST-1, ST-2', PAPER, INK], ['lt-in-b', 256, 480, 'Incomer: ST-3, ST-4', PAPER, INK], ['lt-meter', 384, 480, 'Energy metering', PAPER, INK]]
+  [['authorised', 128, 416, 'Authorised persons only', '#8d1f18', PAPER], ['lt-out', 256, 416, 'Outgoing feeder', PAPER, INK], ['lt-in-a', 384, 416, incomer(0), PAPER, INK], ['lt-in-b', 256, 480, incomer(1), PAPER, INK], ['lt-meter', 384, 480, 'Energy metering', PAPER, INK]]
     .forEach(([id, x, y, text, back, ink]) => plate(id, x, y, 128, 32, back, ink, [[text, 15, 17]]));
   site.BOS.earthPits.forEach((p, i) => plate(p.id, i % 8 * 64, 448 + (i >> 3) * 32, 64, 32, '#1f5a3a', PAPER, [[p.id, 17, 17]]));
   const map = new THREE.CanvasTexture(cv); map.name = 'bos-plates'; map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = Math.min(16, ctx.maxAnisotropy || 1);

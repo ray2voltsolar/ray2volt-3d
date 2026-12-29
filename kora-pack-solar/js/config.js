@@ -8,8 +8,12 @@
 export const CONFIG = {
   modulePreset: 'M630',
   mountingPreset: 'flush',
-  stringLength: 19,            // 19 x 49.50 V x 1.039 (10 degC) = 977 V: clear of the 1000 V standby band of 1100 V inverters
-  stringLengthByPlane: { FE: 16, FW: 16 },   // the two small slopes of the front building take 48 modules each: three strings of 16, kept apart from the 19-module strings (strings share an MPPT input only with a string of the same slope and length)
+  stringLength: 17,            // 17 x 49.50 V x 1.039 (10 degC) = 874 V, well under the 1100 V of the inverters; 56 strings of 17 make 600 kWp with 14 equal strings on each of the four inverters
+  // ---- plant size: the 500 kW AC plant on the front part of the main shed ----
+  // Modules are placed from the front (north) wall backwards, the same number on the east and the west slope, portrait only, until the count is reached.
+  // The rest of the main roof, the south extension and the front building stay free.
+  plant: { modules: { E: 476, W: 476 }, orientations: ['P'] },   // 952 x 630 Wp = 599.76 kWp
+  stringLengthByPlane: { FE: 16, FW: 16 },   // the two small slopes of the front building take 48 modules each: three strings of 16, kept apart from the longer strings of the main shed (strings share an MPPT input only with a string of the same slope and length)
 
   // ---- orientation ----
   rotationDeg: 9.5,            // bearing of the main shed's long axis (rear -> front), clockwise from true north: 9.9 deg on the Google capture, 9.1 to 9.3 deg on Esri
@@ -36,14 +40,14 @@ export const CONFIG = {
   // ---- array rules (see README "Layout rules") ----
   moduleGap: 0.020,            // clamp gap between modules
   moduleUnderside: 0.110,      // module back above the sheet crest (100 to 120 mm for ventilation)
-  walkway: 0.50,               // cleaning walkway between row groups (clear width)
+  walkway: 0.75,         // m, cleaning walkway between row groups
   rowsPerGroup: { landscape: 4, portrait: 2 },   // rows between two cleaning walkways: every module is within 2.4 m of a walkway
   crossWalkway: 1.00,          // fire and access route across the slope
   maxBlock: 40,                // m, longest array block between two cross routes
   skylightClear: 0.30,         // m kept clear all round every skylight
   setback: {
-    E: { eave: 1.0, top: 0.5, start: 1.0, end: 1.5 },    // start = south gable, end = north (front parapet wall, 4 m above the eave)
-    W: { eave: 1.0, top: 0.5, start: 1.5, end: 1.0 },    // start = north (front parapet wall), end = south gable
+    E: { eave: 1.0, top: 0.5, start: 1.0, end: 2.5 },    // start = south gable, end = north (front parapet wall, 4 m above the eave)
+    W: { eave: 1.0, top: 0.5, start: 2.5, end: 1.0 },    // start = north (front parapet wall), end = south gable
     S: { eave: 1.0, top: 1.2, start: 1.0, end: 1.0 },    // top = against the main shed's gable wall (0.6 to 4.2 m higher)
     FE: { eave: 0.75, top: 0.4, start: 0.75, end: 0.75 },   // eave = from the 2 m line where the verandah roof meets the main roof
     FW: { eave: 0.75, top: 0.4, start: 0.75, end: 0.75 },
@@ -51,8 +55,8 @@ export const CONFIG = {
 
   // ---- electrical ----
   inverterKw: 125,             // three-phase string inverters, 125 kW class, 1100 V DC
-  stringsPerInverter: [13, 12],// 13 strings = 155.61 kWp (DC/AC 1.245); 12 strings = 143.64 kWp (1.149) where the count does not divide
-  mpptPerInverter: 9,          // MPPT inputs used per unit: the 125 kW units on hand have 9 or 10, so 12 or 13 strings need 3 or 4 inputs with two strings in parallel
+  stringsPerInverter: [14, 14],// 14 strings of 17 = 238 modules = 149.94 kWp on every unit (DC/AC 1.20)
+  mpptPerInverter: 9,          // MPPT inputs used per unit: the 125 kW units on hand have 9 or 10, so 14 strings need 5 inputs with two strings in parallel
   inverterMaxDcV: 1100,
   siteMinTempC: 10,            // cold open-circuit check; the lowest air temperature in the NASA record for the site is 17 degC
   stage1MaxAcKw: 500,          // first stage (report and data file only)
@@ -70,7 +74,7 @@ export const MODULE_PRESETS = {
   M630: {
     key: 'M630', label: '630 Wp N-type TOPCon bifacial (G12R, dual glass)',
     series: 'N-type TOPCon bifacial, G12R, 132 half-cut cells',
-    wp: 630, length: 2.382, width: 1.134, thickness: 0.030, weightKg: 34,
+    wp: 630, length: 2.382, width: 1.134, thickness: 0.035, weightKg: 34,
     cells: 132, cellCols: 6, cellRows: 22, frameWidth: 0.035,
     efficiencyPct: 23.32, voc: 49.50, vmp: 41.72, isc: 16.12, imp: 15.10,
     tempCoeffVocPctPerK: -0.26, tempCoeffPmaxPctPerK: -0.30, maxSystemV: 1500, bifacialityPct: 80,

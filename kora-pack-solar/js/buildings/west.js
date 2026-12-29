@@ -18,7 +18,7 @@ function plan(ctx) {
   const depth = wall - c.u0, canopy = { v0: c.v0, v1: vHead - 0.13, depth, bend: 0.32, lip: c.zOuter, colour: c.color, box: c.box, top: (d) => c.zWall - 0.14 * d / depth };
   const leanTos = b.westLeanTos.map((l, i) => {
     const d0 = depth - 0.35, d1 = wall - l.u0, top = (d) => l.z + 0.1 - 0.16 * (d - d0) / (d1 - d0);        // slight fall outwards — assumed
-    // Front sheets [from, to, colour]: the southern ones from picture 08, the northern ones assumed; the length of station ST-3 stays open.
+    // Front sheets [from, to, colour]: the southern ones from picture 08, the northern ones assumed; the length of station ST-1 stays open.
     const closed = i ? [[l.v0, -50, '#e6e4dc'], [-44.5, -43.4, '#e6e4dc'], [-43.4, -42.4, '#c8b493']] : [[-7.5, 0, l.color], [7.5, 13.4, l.color], [30, 37.5, l.color], [41.5, l.v1, l.color]];
     return { v0: l.v0, v1: l.v1, d0, d1, top, closed, colour: l.color, mixed: i === 1, posts: [l.v0 + 0.1, ...lines.filter((v) => v > l.v0 + 1 && v < l.v1 - 0.6), l.v1 - 0.1] };
   });

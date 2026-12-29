@@ -14,7 +14,7 @@ const G = (u, v, h = EYE) => b2g(u, v, h);                                // the
 const xz = (u, v) => { const p = b2w(u, v, 0); return [p[0], p[2]]; };
 const zMain = (u) => RIDGE_Z - Math.abs(u) * TAN_P, zExt = (v) => X.lowZ + (v - X.v0) * (X.highZ - X.lowZ) / (X.v1 - X.v0);
 const [gu, gv] = [0, 1].map((k) => (C.gate.westB[k] + C.gate.eastB[k]) / 2);   // middle of the gate opening
-const station = site.INVERTER_STATIONS.find((s) => s.id === 'ST-2');      // west wall, in the open gap between the two lean-tos, below the southern cross route
+const station = site.INVERTER_STATIONS[0];      // west wall of the main shed, in the open part of the lean-to, below the cross route
 const lt = site.BOS.ltPanel, ladder = site.BOS.access.ladder;
 const crossV = station.v;
 const driveU = 40.6;                                                      // centre line of the driveway beside the front building
@@ -52,26 +52,26 @@ export const TOUR_STOPS = [
     caption: 'The design has a caged ladder to the roof of the south extension, and steel steps to the main roof.',
     path: [G(eaveU + 5, 27, 3), G(eaveU + 6, 18, 4.8), W(eaveU + 10, -8, 8.6), W(eaveU + 8.5, -52, 8.6), W(ladder.u + 4.6, ladder.v + 14, 6), W(ladder.u + 5, ladder.v + 9, 5.4), W(ladder.u + 4, ladder.v - 1.6, ladder.topZ + 2.2)],
     look: [W(eaveU - 2, 4, 3.6), W(eaveU - 2, -20, 4), W(extU, -60, 6), W(ladder.u, ladder.v, 5), W(ladder.u, ladder.v, 5), W(ladder.u, ladder.v, 5), W(ladder.u, ladder.v, 5), W(ladder.u - 5, ladder.v + 5, ladder.topZ)] },
-  { id: 'arrays', title: 'Between the arrays', seconds: 12, still: 0.75,
-    caption: `The design places ${n(sum.modules)} modules of ${site.MODULE.wp} Wp on five roof planes, with walkways for cleaning.`,
-    path: [W(ladder.u + 4, ladder.v - 1.6, ladder.topZ + 2.2), W(extU - 8, -76, zExt(-76) + 3.4), W(11, -59, RIDGE_Z + 2.6), W(1.2, -44, RIDGE_Z + 2), W(0, crossV - 6, RIDGE_Z + EYE)],
-    look: [W(18, -72, zExt(-72)), W(4, -54, RIDGE_Z - 1), W(3, -26, RIDGE_Z - 1), W(2.5, crossV + 10, RIDGE_Z - 0.6)] },
+  { id: 'arrays', title: 'Between the arrays', seconds: 15, still: 0.93,
+    caption: `The design places ${n(sum.modules)} modules of ${site.MODULE.wp} Wp on the front part of the main roof, with walkways for cleaning.`,
+    path: [W(ladder.u + 4, ladder.v - 1.6, ladder.topZ + 2.2), W(extU - 8, -76, zExt(-76) + 3.4), W(10, -58, RIDGE_Z + 3), W(2.5, -32, RIDGE_Z + 3.6), W(2.4, -6, RIDGE_Z + 3), W(1.6, 4.5, RIDGE_Z + 2.2), W(0, crossV - 6, RIDGE_Z + EYE)],
+    look: [W(18, -72, zExt(-72)), W(4, -40, RIDGE_Z - 1), W(3, 0, RIDGE_Z - 1), W(2, 22, RIDGE_Z - 1), W(2.5, 26, RIDGE_Z - 0.6), W(2.5, crossV + 12, RIDGE_Z - 0.6)] },
   { id: 'mounting', title: 'Mounting detail', seconds: 8, still: 0.72,
     caption: 'Each module lies flush on short rails fixed to the crests of the roof sheet.',
     path: [W(0, crossV - 6, RIDGE_Z + EYE), W(0, crossV - 0.9, RIDGE_Z + 1.3), W(-1.5, crossV - 0.4, zMain(1.5) + 0.95)],
     look: [W(2, crossV + 9, RIDGE_Z - 0.4), W(-1.6, crossV + 3, zMain(1.6) + 0.1), W(-3, crossV + 1.4, zMain(3) + 0.1), W(-3.6, crossV + 1.2, zMain(3.6) + 0.1)] },
   { id: 'station', title: 'Inverter station', seconds: 11, still: 0.86,
-    caption: `${site.INVERTERS.length} string inverters of ${site.CONFIG.inverterKw} kW, mounted on the walls in four groups.`,
+    caption: `${site.INVERTERS.length} string inverters of ${site.CONFIG.inverterKw} kW, mounted together on the west wall of the main shed.`,
     path: [W(-1.5, crossV - 0.4, zMain(1.5) + 0.95), W(-14, crossV - 1, zMain(14) + 2.6), W(-36, crossV - 3, 11), G(station.u - 14, station.v - 3.5, 5), G(station.u - 11.5, station.v - 0.8), G(station.u - 10.5, station.v)],
     look: [W(-14, crossV + 2, zMain(14)), W(-34, crossV, 7), W(station.u, station.v, 3), W(station.u, station.v, 1.7), W(station.u, station.v, 1.6)] },
   { id: 'electrical', title: 'Electrical area', seconds: 24, still: 0.96,
     caption: 'The inverter output is collected at the solar LT panel beside the outdoor switchyard.',
-    path: [G(station.u - 10.5, station.v), G(station.u - 13, station.v + 9, 4), G(-49, 24, 8), G(-46, 48, 7), G(-38, 62, 3.6), G(lt.u + 0.3, lt.v - 6.8, 1.9)],
-    look: [W(station.u - 2, station.v + 12, 2.2), W(-42, 30, 3), W(-40, 66, 3), W(-36, 80, 2.6), G(lt.u, lt.v, 1.7), G(lt.u, lt.v, 1.6)] },
+    path: [G(station.u - 10.5, station.v), G(station.u - 13, station.v + 9, 4), G(-49, 38, 7.5), G(-46, 52, 7), G(-38, 62, 3.6), G(lt.u + 0.3, lt.v - 6.8, 1.9)],
+    look: [W(station.u - 2, station.v + 12, 2.2), W(-42, 46, 3), W(-40, 66, 3), W(-36, 80, 2.6), G(lt.u, lt.v, 1.7), G(lt.u, lt.v, 1.6)] },
   { id: 'aerial', title: 'The complete plant', seconds: 24.8, still: 1,
-    caption: `${n(+sum.kwp.toFixed(2))} kWp of solar on the factory roofs. Estimated generation in the first year: ${n(sum.annualKwh)} kWh.`,
-    path: [G(lt.u + 0.3, lt.v - 6.8, 1.9), G(lt.u + 2.6, lt.v - 10.5, 5), W(-22, 73, 15), W(-6, 102, 38), W(16, 130, 70), W(54, 154, 106)],
-    look: [G(lt.u, lt.v, 1.6), W(lt.u, 80, 2), W(-28, 58, 5), W(-4, 36, 2), W(8, 40, -4), W(12, 42, -8)] },
+    caption: `${n(+sum.kwp.toFixed(2))} kWp of solar on the front part of the factory roof. Estimated generation in the first year: ${n(sum.annualKwh)} kWh.`,
+    path: [G(lt.u + 0.3, lt.v - 6.8, 1.9), G(lt.u + 2.6, lt.v - 10.5, 5), W(-22, 73, 15), W(-6, 102, 38), W(14, 124, 62), W(44, 138, 88)],
+    look: [G(lt.u, lt.v, 1.6), W(lt.u, 80, 2), W(-28, 58, 5), W(-4, 36, 2), W(6, 38, -2), W(8, 36, -6)] },
 ];
 
 // ---------------------------------------------------------------------------
@@ -87,7 +87,7 @@ const GROUND = [
   ring([[westB[0] + 0.3, westB[1] - 1.5], [eastB[0] - 0.3, eastB[1] - 1.5], [eastB[0] + 4, gv + 13], [westB[0] - 4, gv + 9]]),
   ring([...roadSide(half), ...roadSide(-half).reverse()]),
 ];
-/** Roof: every walkway and clear strip of the five roof planes, plus the steps between the extension and the main roof. */
+/** Roof: every walkway and clear strip of the main roof, the edges of the extension roof (the way up), plus the steps between the extension and the main roof. */
 const STEPS = { u0: extU - 1.6, u1: extU, v0: X.v1 - 1.2, v1: -HALF_L + 1 };
 const ROOF = [...site.walkways().map((w) => w.corners.map(([x, y]) => [x, -y])), ring([[STEPS.u0, STEPS.v0], [STEPS.u1, STEPS.v0], [STEPS.u1, STEPS.v1], [STEPS.u0, STEPS.v1]])];
 function roofHeightAt(x, z) {
@@ -103,7 +103,7 @@ const HALL = {
 };
 export const WALK_AREAS = {
   ground: GROUND, groundHeightAt: (x, z) => site.groundZAt(x, -z), roof: { polygons: ROOF, heightAt: roofHeightAt }, hall: HALL,
-  start: { ground: { at: xz(gu, gv - 4), look: xz(driveU, 90) }, roof: { at: xz(0, -HALF_L + 0.5), look: xz(0, 0) },
+  start: { ground: { at: xz(gu, gv - 4), look: xz(driveU, 90) }, roof: { at: xz(0.8, 3.2), look: xz(0.8, HALF_L) },
     hall: { at: xz(fu1 - 3, 20), look: xz(0, 18) } },
 };
 
