@@ -86,15 +86,15 @@ function drawLtPanel({ metal, paint, labels, site, fine }) {
       paint.box(x, face + .032, split + .52, .22, .014, .22, 0xe3b52f, 'b'); paint.rod([x, face + .036, split + .52], [x, face + .058, split + .52], .062, 0xb02a20, fine ? 16 : 7, .058, true); paint.box(x, face + .070, split + .52, .03, .028, .14, 0xb02a20, 'b');
     } else if (i === 3) {   // metering: a wide window on the energy meter
       paint.box(x, face + .031, split + .48, .34, .012, .30, 0x8d9694, 'b'); paint.box(x, face + .038, split + .48, .29, .004, .25, 0x2e3a3e, 'b'); paint.box(x, face + .041, split + .52, .17, .003, .07, 0x9db59a, 'b');
-    } else for (let k = 0; k < 2; k++) {   // incoming switches, one for each inverter
-      const zz = split + .38 + k * .26; paint.box(x, face + .031, zz, .20, .010, .15, 0xb9beb9, 'b'); paint.box(x + .02, face + .040, zz, .11, .020, .07, DARK, 'b'); paint.box(x + .02, face + .056, zz, .022, .024, .05, 0x9ea6a4, 'b');
+    } else {   // i = 1: the one incoming switch, fed from the AC combiner at the inverter station; i = 2: surge protection
+      const zz = split + .42; paint.box(x, face + .031, zz, .20, .010, .15, 0xb9beb9, 'b'); paint.box(x + .02, face + .040, zz, .11, .020, .07, DARK, 'b'); paint.box(x + .02, face + .056, zz, .022, .024, .05, 0x9ea6a4, 'b');
     }
     // Meter behind a small window in every section, phase lamps above it.
     const mz = split + .92; paint.box(x, face + .031, mz, .25, .012, .19, 0x8d9694, 'b'); paint.box(x, face + .038, mz, .20, .004, .14, 0x2e3a3e, 'b'); paint.box(x, face + .041, mz + .012, .12, .003, .05, 0x9db59a, 'b');
     [0xc23a2c, 0xe0b23a, 0x3f6fa8].forEach((c, k) => paint.rod([x + .07 - k * .07, face + .028, mz + .17], [x + .07 - k * .07, face + .044, mz + .17], .015, c, fine ? 8 : 4, .012, true));
   });
   let edge = w / 2;
-  ['lt-out', 'lt-in-a', 'lt-in-b', 'lt-meter'].forEach((id, i) => { paint.plate(labels, id, edge - sections[i] / 2, face + .0295, z + height - .12, .48, .12); edge -= sections[i]; });
+  ['lt-out', 'lt-in', 'lt-spd', 'lt-meter'].forEach((id, i) => { paint.plate(labels, id, edge - sections[i] / 2, face + .0295, z + height - .12, .48, .12); edge -= sections[i]; });
   for (const x of [w / 2 - sections[0] / 2, -w / 2 + sections[3] / 2]) paint.plate(labels, 'acHazard', x, face + .0295, z + .488, .20, .20);
   // Canopy on four posts.
   const top = 2.75, deep = 1.05, cz = (b) => top - .07 * b, half = w / 2 + .42;

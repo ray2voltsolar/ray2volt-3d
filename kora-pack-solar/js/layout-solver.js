@@ -115,7 +115,7 @@ export function stringVoltages(CONFIG, MODULE, L = CONFIG.stringLength) {
   return { vocStcV: +(L * MODULE.voc).toFixed(1), vocColdV: +(L * MODULE.voc * cold).toFixed(1), vmpV: +(L * MODULE.vmp).toFixed(1), impA: MODULE.imp, iscA: MODULE.isc, kwp: +(L * MODULE.wp / 1000).toFixed(2) };
 }
 
-/** Split N strings over 125 kW-class inverters with 13 strings each, 12 where N does not divide. Returns the string count of each inverter. */
+/** Split N strings over the inverters: CONFIG.stringsPerInverter = [most, fewest] strings on each. Returns the string count of each inverter. */
 export function inverterSplit(N, CONFIG) {
   const [hi, lo] = CONFIG.stringsPerInverter; const k = Math.ceil(N / hi); let nHi = N - lo * k;
   if (nHi < 0) return null;

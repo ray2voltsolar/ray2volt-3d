@@ -70,11 +70,11 @@ function mountingView() {
 
 function stationView(st) {
   const [nu, nv] = st.normalB, along = st.width / 2;
-  // under the west lean-to stand nearly square to the wall, so that no post crosses the inverters
-  const aside = st.wall === 'main-W' ? .35 : 1.2;
+  // under the west lean-to stand south of the middle, so that no post crosses an inverter or the AC panel
+  if (st.wall === 'main-W') return pose([st.u - 6.0, st.v - .55 * along, st.z + 1.7], [st.u, st.v + .05 * along, st.z + 1.5], 74);
   // stand a few metres out from the wall and to one side, at eye level
-  return pose([st.u + nu * 5.2 - nv * along, st.v + nv * 5.2 - nu * along * aside, st.z + 1.65],
-    [st.u, st.v + (nu ? .15 * along : 0), st.z + 1.5], aside < 1 ? 74 : 58);
+  return pose([st.u + nu * 5.2 - nv * along, st.v + nv * 5.2 - nu * along * 1.2, st.z + 1.65],
+    [st.u, st.v + (nu ? .15 * along : 0), st.z + 1.5], 58);
 }
 const PLANE_VIEW = { E: [78, 46], W: [-78, 46] };
 

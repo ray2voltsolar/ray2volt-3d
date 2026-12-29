@@ -352,9 +352,9 @@ export function walkways() {
 // ---------------------------------------------------------------------------
 // ELECTRICAL AND BALANCE OF SYSTEM — every position and route below is ASSUMED (to be fixed at the detailed survey)
 // ---------------------------------------------------------------------------
-/** [{id:'S001', index, plane, inverter, mppt (input number on its inverter, 1 to 9), mpptStrings (1, or 2 where two strings of the same plane and length share the input), modules (17), first (index of its first module), vocStcV, vocColdV, vmpV, impA, iscA, kwp, u, v (centroid)}] */
+/** [{id:'S001', index, plane, inverter, mppt (input number on its inverter, 1 to 8), mpptStrings (1, or 2 where two strings of the same plane and length share the input), modules (17), first (index of its first module), vocStcV, vocColdV, vmpV, impA, iscA, kwp, u, v (centroid)}] */
 export const STRINGS = LAYOUT.strings;
-/** [{id:'INV-01', kw:125, station, strings, mppts (inputs used, at most 9), mpptDoubled (inputs with two strings), modules, dcKwp, dcAc, perPlane:{E:..}, stage}] */
+/** [{id:'INV-01', kw:100, station, strings, mppts (inputs used, at most 8), mpptDoubled (inputs with two strings), modules, dcKwp, dcAc, perPlane:{E:..}, stage}] */
 export const INVERTERS = LAYOUT.inverters;
 /** First stage of at most 500 kW AC (report and data file only; NOT shown in the interface). */
 export const STAGE1 = LAYOUT.stage1;
@@ -364,12 +364,12 @@ const zMain = (u) => RIDGE_Z - Math.abs(u) * TAN_P, zExt = (v) => EXT.lowZ + (v 
 const invOf = (st) => INVERTERS.filter((v) => v.station === st).map((v) => v.id);
 const CROSS_V = (() => { const e = LAYOUT.planes.E.cross[0], w = LAYOUT.planes.W.cross[0]; return +(((e.s0 + e.s1) / 2 - (w.s0 + w.s1) / 2) / 2).toFixed(2); })();   // the cross route of the plant (the east and west slopes agree within 0.5 m)
 /**
- * Inverter stations: wall-mounted rows of 125 kW string inverters with their AC combiner panel, in shade, at the edge of the building.
+ * Inverter stations: wall-mounted rows of string inverters (CONFIG.inverterKw each) with their AC combiner panel, in shade, at the edge of the building.
  * x, y = plan position of the centre of the equipment wall; normal = direction the equipment faces (plan); u, v, z = BUILDING frame, z = floor level.
  */
 const station = (id, wall, u, v, normalB, where) => { const ids = invOf(id); return { id, wall, inverters: ids, assumed: true, u, v, z: 0, x: b2p(u, v)[0], y: b2p(u, v)[1], normal: b2p(...normalB).slice(0, 2), normalB,
   width: Math.max(2.4, ids.length * 1.62 + 1.2), frontClearM: 1.2, mountZ: 1.1,
-  equipment: [`${ids.length} × 125 kW string inverter${ids.length > 1 ? 's' : ''}`, 'AC combiner panel with isolator', 'data logger', 'fire extinguishers', 'safety signage'], where }; };
+  equipment: [`${ids.length} × ${CONFIG.inverterKw} kW string inverter${ids.length > 1 ? 's' : ''}`, 'AC combiner panel with isolator', 'data logger', 'fire extinguishers', 'safety signage'], where }; };
 export const INVERTER_STATIONS = [
   station('ST-1', 'main-W', -WALL_U - 0.05, CROSS_V, [-1, 0], 'west wall of the main shed, under the lean-to, below the cross route of the plant'),
 ].filter((s) => s.inverters.length);
@@ -394,10 +394,10 @@ export const BOS = (() => {
     ltPanel: { ...LTP, size: [3.6, 0.9, 2.1], note: 'main solar LT panel and metering cubicle beside the outdoor switchyard — position assumed' },
     lightningArresters: [
       { id: 'LA-1', ...pt(-0.42, 34.0, zMain(0.42)), mast: 4.0, pit: 'EP-1', roofRun: [[-1.1, 34.0], [-1.1, 58.6]], downTo: pt(-WALL_U - 0.2, 59.3, 0) },   // at the west edge of the ridge walkway, not on its walking line; the conductor runs along the free strip beside the ridge and down the free strip behind the front wall, so that it passes no module
-      { id: 'LA-2', ...pt(-0.42, 2.0, zMain(0.42)), mast: 4.0, pit: 'EP-2', downTo: pt(-WALL_U - 0.2, 2.0, 0) },          // just behind the last modules
+      { id: 'LA-2', ...pt(-0.42, -1.5, zMain(0.42)), mast: 4.0, pit: 'EP-2', downTo: pt(-WALL_U - 0.2, -1.5, 0) },          // just behind the last modules
     ],
     earthPits: [
-      { id: 'EP-1', role: 'Lightning arrester 1', ...pt(-36.6, 59.7, 0) }, { id: 'EP-2', role: 'Lightning arrester 2', ...pt(-43.6, 2.0, 0) },
+      { id: 'EP-1', role: 'Lightning arrester 1', ...pt(-36.6, 59.7, 0) }, { id: 'EP-2', role: 'Lightning arrester 2', ...pt(-43.6, -1.5, 0) },
       { id: 'EP-3', role: 'Module frames and rails, front', ...pt(-43.6, CROSS_V + 8, 0), downV: 31.0 }, { id: 'EP-4', role: 'Module frames and rails, rear', ...pt(-43.6, CROSS_V - 8, 0) },
       { id: 'EP-5', role: 'Inverters and AC panel', ...pt(-43.6, CROSS_V + 3, 0) }, { id: 'EP-6', role: 'Main solar LT panel', ...pt(LTP.u + 2.6, LTP.v - 1.2, 0) },
     ],
@@ -441,7 +441,7 @@ export const GRID_EMISSION_SOURCE = CONFIG.gridEmissionSource;
 /** Technical description the app may quote. No commercial figures. */
 export const PROPOSAL = {
   specificYield: null, degradationPctPerYear: CONFIG.degradationPctPerYear, gridEmissionFactor: CONFIG.gridEmissionFactor, projectionYears: CONFIG.projectionYears,
-  installation: 'Metal-sheet rooftop, flush mounted', inverter: `${INVERTERS.length} × 125 kW class three-phase string inverters`,
+  installation: 'Metal-sheet rooftop, flush mounted', inverter: `${INVERTERS.length} × ${CONFIG.inverterKw} kW class three-phase string inverters`,
   structure: 'Aluminium mini-rails on the sheet crests, mid and end clamps',
   dcCable: '6 sq mm solar cable, UV resistant, double insulated, 1500 V DC, in lidded trays', acCable: 'Armoured aluminium cables in a covered trench',
   earthing: `${BOS.earthPits.length} earth pits with maintenance-free electrodes`, lightning: '2 lightning arresters with dedicated earth pits',

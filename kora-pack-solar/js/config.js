@@ -8,11 +8,11 @@
 export const CONFIG = {
   modulePreset: 'M630',
   mountingPreset: 'flush',
-  stringLength: 17,            // 17 x 49.50 V x 1.039 (10 degC) = 874 V, well under the 1100 V of the inverters; 56 strings of 17 make 600 kWp with 14 equal strings on each of the four inverters
+  stringLength: 17,            // 17 x 49.50 V x 1.039 (10 degC) = 874 V, well under the 1100 V of the inverters; 60 strings of 17 make 643 kWp with 12 equal strings on each of the five inverters
   // ---- plant size: the 500 kW AC plant on the front part of the main shed ----
   // Modules are placed from the front (north) wall backwards, the same number on the east and the west slope, portrait only, until the count is reached.
   // The rest of the main roof, the south extension and the front building stay free.
-  plant: { modules: { E: 476, W: 476 }, orientations: ['P'] },   // 952 x 630 Wp = 599.76 kWp
+  plant: { modules: { E: 510, W: 510 }, orientations: ['P'] },   // 1020 x 630 Wp = 642.60 kWp, 30 strings of 17 on each slope
   stringLengthByPlane: { FE: 16, FW: 16 },   // the two small slopes of the front building take 48 modules each: three strings of 16, kept apart from the longer strings of the main shed (strings share an MPPT input only with a string of the same slope and length)
 
   // ---- orientation ----
@@ -54,9 +54,9 @@ export const CONFIG = {
   },
 
   // ---- electrical ----
-  inverterKw: 125,             // three-phase string inverters, 125 kW class, 1100 V DC
-  stringsPerInverter: [14, 14],// 14 strings of 17 = 238 modules = 149.94 kWp on every unit (DC/AC 1.20)
-  mpptPerInverter: 9,          // MPPT inputs used per unit: the 125 kW units on hand have 9 or 10, so 14 strings need 5 inputs with two strings in parallel
+  inverterKw: 100,             // three-phase string inverters, 100 kW class, 1100 V DC; output limited to 100 kW each, so that the plant stays at 500 kW AC
+  stringsPerInverter: [12, 12],// 12 strings of 17 = 204 modules = 128.52 kWp on every unit (DC/AC 1.285)
+  mpptPerInverter: 8,          // MPPT inputs used per unit: 100 kW units have 8 to 12, so with the fewest, 12 strings need 4 inputs with two strings in parallel
   inverterMaxDcV: 1100,
   siteMinTempC: 10,            // cold open-circuit check; the lowest air temperature in the NASA record for the site is 17 degC
   stage1MaxAcKw: 500,          // first stage (report and data file only)
@@ -78,7 +78,7 @@ export const MODULE_PRESETS = {
     cells: 132, cellCols: 6, cellRows: 22, frameWidth: 0.035,
     efficiencyPct: 23.32, voc: 49.50, vmp: 41.72, isc: 16.12, imp: 15.10,
     tempCoeffVocPctPerK: -0.26, tempCoeffPmaxPctPerK: -0.30, maxSystemV: 1500, bifacialityPct: 80,
-    note: 'Electrical values are the 630 Wp row of the manufacturer\'s 132-cell G12R dual-glass datasheet (January 2025). That sheet prints a 35 mm frame and 34 kg; the 30 mm frame used here follows the module size specified for this design. Confirm against the datasheet of the batch supplied.',
+    note: 'Electrical values are the 630 Wp row of the manufacturer\'s 132-cell G12R dual-glass datasheet (January 2025). That sheet prints a 35 mm frame and 34 kg, as used here. Confirm against the datasheet of the batch supplied.',
   },
 };
 

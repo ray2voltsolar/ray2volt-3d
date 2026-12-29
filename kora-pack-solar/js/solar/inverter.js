@@ -2,7 +2,7 @@
 //  INVERTER STATIONS — site.INVERTER_STATIONS: a galvanised wall rack with a row of string inverters (one instanced mesh, or two with
 //  the bare metal on larger screens), an AC combiner panel, data logger, extinguishers, plates, and the DC and AC trays below them.
 //  Wall frame of a station: a = along the wall, to the left of somebody who faces it; b = out of the wall; z = above the shed floor.
-//  Sizes of the equipment are assumed: a generic wall-mounted string inverter of the 125 kW class, no particular product.
+//  Sizes of the equipment are assumed: a generic wall-mounted string inverter of the 100 to 125 kW class, no particular product.
 // ============================================================================
 import * as THREE from 'three';
 import { Batch, countOf, materials } from './bos-mesh.js';
